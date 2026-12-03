@@ -89,6 +89,14 @@ export const THEMES_PAR_SECTEUR: Record<string, ThemeModele[]> = {
     { code: "restauration", libelle_fr: "Restauration et services", libelle_en: "Food and services" },
     { code: "securite", libelle_fr: "Sécurité", libelle_en: "Safety" },
   ],
+  commerce: [
+    { code: "accueil", libelle_fr: "Accueil", libelle_en: "Welcome" },
+    { code: "qualite_produits", libelle_fr: "Qualité des produits", libelle_en: "Product quality" },
+    { code: "choix", libelle_fr: "Choix et disponibilité", libelle_en: "Choice and availability" },
+    { code: "prix", libelle_fr: "Prix", libelle_en: "Price" },
+    { code: "rapidite", libelle_fr: "Rapidité du service", libelle_en: "Speed of service" },
+    { code: "proprete", libelle_fr: "Propreté et présentation", libelle_en: "Cleanliness and presentation" },
+  ],
   general: [
     { code: "accueil", libelle_fr: "Accueil", libelle_en: "Welcome" },
     { code: "service", libelle_fr: "Service", libelle_en: "Service" },
@@ -277,6 +285,26 @@ export const MODELES_SECTORIELS: ModeleSectoriel[] = [
           { fr: "Autre", en: "Other" },
         ],
       },
+    ],
+  },
+
+  // Commerce : 5 themes en etoiles, le prix et le NPS (secteur ajoute pour le catalogue et les commandes).
+  {
+    secteur: "commerce",
+    titre: { fr: "Avis commerce", en: "Shop review" },
+    message_accueil: ACCUEIL_STANDARD,
+    message_remerciement: REMERCIEMENT_STANDARD,
+    questions: [
+      etoiles("accueil", "Comment avez-vous trouvé notre accueil ?", "How was our welcome?"),
+      etoiles("qualite_produits", "Comment jugez-vous la qualité de nos produits ?", "How would you rate the quality of our products?"),
+      etoiles("choix", "Avez-vous trouvé ce que vous cherchiez (choix et disponibilité) ?", "Did you find what you were looking for (choice and availability)?"),
+      etoiles("prix", "Comment jugez-vous le rapport qualité-prix ?", "How would you rate the value for money?"),
+      etoiles("rapidite", "Comment avez-vous trouvé la rapidité du service ?", "How was the speed of service?"),
+      etoiles("proprete", "Comment avez-vous trouvé la propreté et la présentation du lieu ?", "How clean and well presented was the place?"),
+      nps(
+        "De 0 à 10, recommanderiez-vous notre commerce à un proche ?",
+        "From 0 to 10, how likely are you to recommend our shop to a friend?",
+      ),
     ],
   },
 

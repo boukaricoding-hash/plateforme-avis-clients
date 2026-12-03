@@ -17,8 +17,6 @@ import { routesParametres } from "./modules/organisations/routes/parametres.rout
 import { dossierLogos } from "./modules/organisations/services/logo";
 import { routesCatalogue } from "./modules/catalogue/routes/catalogue.routes";
 import { dossierImagesProduits } from "./modules/catalogue/services/images";
-import { routesCatalogue } from "./modules/catalogue/routes/catalogue.routes";
-import { dossierImagesProduits } from "./modules/catalogue/services/images";
 import { routesDashboard } from "./modules/tableaux-de-bord/routes/dashboard.routes";
 import { routesUtilisateurs } from "./modules/utilisateurs/routes/utilisateurs.routes";
 import { routesInvitations } from "./modules/utilisateurs/routes/invitations.routes";
@@ -135,14 +133,6 @@ app.use("/api/v1/invitations", routesInvitations);
 app.use(
   "/api/v1/logos",
   express.static(dossierLogos(), { index: false, dotfiles: "ignore", maxAge: "30d", immutable: true }),
-);
-// Catalogue du responsable : categories, produits et leurs images
-app.use("/api/v1/catalogue", routesCatalogue);
-// Images des produits : adresse publique (la page du catalogue les affiche).
-// Les noms de fichiers sont des identifiants aleatoires. Une image absente donne le 404 JSON habituel.
-app.use(
-  "/api/v1/images-produits",
-  express.static(dossierImagesProduits(), { index: false, dotfiles: "ignore", maxAge: "30d", immutable: true }),
 );
 // Catalogue du responsable : categories, produits et leurs images
 app.use("/api/v1/catalogue", routesCatalogue);

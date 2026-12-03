@@ -339,3 +339,17 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================
+   TELEPHONE ET TABLETTE
+   Un champ de moins de 16 px declenche un zoom
+   automatique sur iPhone : on force 16 px.
+========================================= */
+
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

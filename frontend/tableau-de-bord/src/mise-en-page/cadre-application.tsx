@@ -34,7 +34,7 @@ export function CadreApplication() {
   }, [menuReplie])
 
   return (
-    <div className="flex h-screen overflow-hidden bg-fond">
+    <div className="flex h-dvh overflow-hidden bg-fond">
       <MenuLateral
         ouvert={menuOuvert}
         onFermer={fermerMenu}

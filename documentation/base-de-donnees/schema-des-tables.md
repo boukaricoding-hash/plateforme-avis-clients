@@ -100,3 +100,40 @@ Les 8 types : ETOILES, EMOJIS, NPS, CHOIX_UNIQUE, CHOIX_MULTIPLE, OUI_NON, ECHEL
 - Creer une migration apres un changement du schema : `npx prisma migrate dev --name nom_de_la_migration`
 - Appliquer les migrations existantes (autre poste, serveur) : `npx prisma migrate deploy`
 - Voir les donnees : `npx prisma studio`
+
+## Catalogue, commandes et avis produits (jour 1 du planning catalogue)
+
+Migration : `catalogue_commandes_avis` (3 decembre 2026). La base passe de 22 a 28 tables.
+
+### Catalogue
+
+| Table | Role |
+|---|---|
+| `categorie_produit` | Categorie du catalogue d'une organisation : nom, `ordre`, `actif`. |
+| `produit` | Produit d'une categorie : nom, description, `prix` en FCFA (entier, sans decimales), `disponible`, `ordre`. |
+| `image_produit` | Image d'un produit : `chemin` du fichier WebP et `ordre` (la premiere est l'image principale). |
+
+### Commandes
+
+| Table | Role |
+|---|---|
+| `commande` | Commande d'un client : site, point de contact, `numero` court (unique par organisation), `statut`, nom et telephone du client, `total`, `jeton_suivi_hash` (hachage du jeton de suivi, jamais le jeton en clair). |
+| `commande_ligne` | Ligne d'une commande : `nom_produit` et `prix_unitaire` copies au moment de la commande, `quantite`. Un produit une seule fois par commande. |
+| `commande_suivi` | Historique d'une commande, comme `avis_suivi` : changement de statut ou note, avec l'auteur, la date et le commentaire. |
+
+Statuts d'une commande : NOUVELLE, EN_PREPARATION, PRETE, LIVREE, ANNULEE.
+
+### Champs ajoutes a des tables existantes
+
+| Table | Champ | Role |
+|---|---|---|
+| `organisation` | `compteur_commandes` | Dernier numero de commande donne. Augmente a chaque commande, ce qui donne le numero court ("numero 14"). |
+| `avis` | `commande_id`, `produit_id` | Avis donne sur un produit d'une commande. Un seul avis par produit et par commande. |
+
+### Regles de ce lot
+
+- Prix en FCFA : nombres entiers, sans decimales.
+- Nom et prix sont copies dans `commande_ligne` : changer un prix plus tard ne modifie pas les anciennes commandes.
+- Le prix d'une commande est toujours recalcule par le serveur, jamais pris du telephone.
+- `organisation_id` est present sur chaque nouvelle table (isolation entre organisations).
+- Les images sont rangees dans `televersements/produits`, a cote du serveur, en attendant le volume Docker (jour 4 du planning).

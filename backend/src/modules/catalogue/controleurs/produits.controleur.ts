@@ -65,7 +65,7 @@ export async function creerUnProduit(req: Request, res: Response): Promise<void>
 }
 
 // PATCH /api/v1/catalogue/produits/:id
-// Sert aussi a marquer un produit en rupture : { "disponible": false }.
+// Sert a activer ou desactiver un produit ({ "actif": false }) et a le marquer en rupture ({ "en_rupture": true }).
 export async function modifierUnProduit(req: Request, res: Response): Promise<void> {
   const ctx = contexte(req);
   if (!ctx) return repondreNonConnecte(res);

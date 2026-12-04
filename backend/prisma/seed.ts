@@ -129,7 +129,8 @@ async function installerCatalogueDemo(organisationId: string): Promise<void> {
             nom: produitDemo.nom,
             description: produitDemo.description,
             prix: produitDemo.prix,
-            disponible: produitDemo.disponible,
+            actif: produitDemo.actif,
+            en_rupture: produitDemo.en_rupture,
             ordre: indexProduit + 1,
           },
         });
@@ -202,7 +203,19 @@ async function main() {
   });
   if (!organisation) {
     organisation = await prisma.organisation.create({
-      data: { nom: NOM_ORGANISATION, secteur_id: idRestauration, statut: "ACTIF" },
+      data: {
+        nom: NOM_ORGANISATION,
+        secteur_id: idRestauration,
+        statut: "ACTIF",
+        catalogue_actif: true,
+        avis_actif: true,
+      },
+    });
+  } else if (!organisation.catalogue_actif || !organisation.avis_actif) {
+    // la demonstration propose toujours les avis et le catalogue : on remet les deux a vrai
+    organisation = await prisma.organisation.update({
+      where: { id: organisation.id },
+      data: { catalogue_actif: true, avis_actif: true },
     });
   }
 

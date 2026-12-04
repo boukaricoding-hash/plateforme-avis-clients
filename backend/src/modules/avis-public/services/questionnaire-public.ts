@@ -21,6 +21,9 @@ export type DonneesQuestionnairePublic = {
     couleur_principale: string | null;
     langue_defaut: string;
   };
+  // Modules proposes par ce QR code : l'application choisit l'ecran d'ouverture avec cette valeur.
+  modules: { avis: boolean; catalogue: boolean };
+  // null quand le module avis n'est pas disponible (QR qui propose seulement le catalogue).
   questionnaire: {
     version_id: string;
     titre: unknown;
@@ -28,7 +31,7 @@ export type DonneesQuestionnairePublic = {
     message_remerciement: unknown;
     langue_defaut: string;
     questions: QuestionPublique[];
-  };
+  } | null;
 };
 
 export type EtatErreurPublic =
@@ -63,6 +66,11 @@ type PointAVerifier = {
 // Renvoie l'erreur a afficher, ou null si le QR code peut etre utilise.
 // versionPubliee : vrai si le questionnaire a une version publiee utilisable.
 function verifierEtatQr(point: PointAVerifier, versionPubliee: boolean): EtatErreurPublic | null {
+  return verifierPointQr(point) ?? verifierQuestionnaire(point, versionPubliee);
+}
+
+// Le QR code et l'organisation : valables pour tous les modules (avis et catalogue).
+function verifierPointQr(point: PointAVerifier): EtatErreurPublic | null {
   if (point.supprime_le !== null || point.revoque_le !== null || !point.actif) {
     return "qr_desactive";
   }
@@ -71,6 +79,14 @@ function verifierEtatQr(point: PointAVerifier, versionPubliee: boolean): EtatErr
     return "organisation_suspendue";
   }
 
+  return null;
+}
+
+// Le questionnaire : valable seulement pour le module avis.
+function verifierQuestionnaire(
+  point: PointAVerifier,
+  versionPubliee: boolean,
+): EtatErreurPublic | null {
   const questionnaire = point.questionnaire;
   if (
     !questionnaire ||
@@ -128,6 +144,8 @@ export async function lireQuestionnairePublic(code: string): Promise<ResultatQue
           langue_defaut: true,
           statut: true,
           supprime_le: true,
+          avis_actif: true,
+          catalogue_actif: true,
         },
       },
       questionnaire: {
@@ -176,12 +194,22 @@ export async function lireQuestionnairePublic(code: string): Promise<ResultatQue
   const questionnaire = point.questionnaire;
   const version = questionnaire?.versions[0];
 
-  const erreur = verifierEtatQr(point, version !== undefined && version.publie_le !== null);
-  if (erreur !== null) {
-    return { etat: erreur };
+  // Le QR et l'organisation doivent etre valables, quel que soit le module.
+  const erreurQr = verifierPointQr(point);
+  if (erreurQr !== null) {
+    return { etat: erreurQr };
   }
-  if (!questionnaire || !version) {
-    return { etat: "questionnaire_inactif" };
+
+  // Module avis : active pour l'organisation ET questionnaire utilisable.
+  const erreurAvis = organisation.avis_actif
+    ? verifierQuestionnaire(point, version !== undefined && version.publie_le !== null)
+    : "questionnaire_inactif";
+  const avisDisponible = erreurAvis === null && questionnaire !== null && version !== undefined;
+  const catalogueDisponible = organisation.catalogue_actif;
+
+  // Aucun module disponible : on garde l'erreur habituelle du questionnaire.
+  if (!avisDisponible && !catalogueDisponible) {
+    return { etat: erreurAvis ?? "questionnaire_inactif" };
   }
 
   await enregistrerScan(point.organisation_id, point.id);
@@ -196,14 +224,18 @@ export async function lireQuestionnairePublic(code: string): Promise<ResultatQue
         couleur_principale: organisation.couleur_principale,
         langue_defaut: organisation.langue_defaut,
       },
-      questionnaire: {
-        version_id: version.id,
-        titre: questionnaire.titre,
-        message_accueil: questionnaire.message_accueil,
-        message_remerciement: questionnaire.message_remerciement,
-        langue_defaut: questionnaire.langue_defaut,
-        questions: version.questions,
-      },
+      modules: { avis: avisDisponible, catalogue: catalogueDisponible },
+      questionnaire:
+        avisDisponible && questionnaire && version
+          ? {
+              version_id: version.id,
+              titre: questionnaire.titre,
+              message_accueil: questionnaire.message_accueil,
+              message_remerciement: questionnaire.message_remerciement,
+              langue_defaut: questionnaire.langue_defaut,
+              questions: version.questions,
+            }
+          : null,
     },
   };
 }

@@ -100,3 +100,50 @@ Les 8 types : ETOILES, EMOJIS, NPS, CHOIX_UNIQUE, CHOIX_MULTIPLE, OUI_NON, ECHEL
 - Creer une migration apres un changement du schema : `npx prisma migrate dev --name nom_de_la_migration`
 - Appliquer les migrations existantes (autre poste, serveur) : `npx prisma migrate deploy`
 - Voir les donnees : `npx prisma studio`
+
+## Catalogue, commandes et avis produits (jour 1 du planning catalogue)
+
+Migrations : `catalogue_commandes_avis` (3 decembre 2026), puis `champs_planning_catalogue` (4 decembre 2026) qui aligne la base sur le planning du 1er decembre. La base passe de 22 a 28 tables.
+
+### Catalogue
+
+| Table | Role |
+|---|---|
+| `categorie_produit` | Categorie du catalogue d'une organisation : nom, `ordre`, `actif`. |
+| `produit` | Produit d'une categorie : nom, description, `prix` en FCFA (entier, sans decimales), `actif`, `en_rupture`, `ordre`. Un produit inactif est cache du catalogue. Un produit en rupture reste visible mais ne peut pas etre commande. |
+| `image_produit` | Image d'un produit : `chemin` du fichier WebP et `ordre` (la premiere est l'image principale). |
+
+### Commandes
+
+| Table | Role |
+|---|---|
+| `commande` | Commande d'un client : site, point de contact, `numero` court (unique par organisation), `statut`, nom et telephone du client, `total`, `remarque`, `cle_idempotence` (unique : une commande renvoyee apres coupure du reseau n'est enregistree qu'une fois), `dernier_rappel_le` et `nombre_rappels` (pour les rappels), `jeton_suivi_hash` (hachage du jeton de suivi, jamais le jeton en clair). |
+| `commande_ligne` | Ligne d'une commande : `nom_produit` et `prix_unitaire` copies au moment de la commande, `quantite`. Un produit une seule fois par commande. |
+| `commande_suivi` | Historique d'une commande, comme `avis_suivi` : changement de statut ou note, avec l'auteur, la date et le commentaire. |
+
+Statuts d'une commande : NOUVELLE, EN_PREPARATION, SERVIE, ANNULEE.
+
+Les rappels continuent tant que la commande est NOUVELLE ou EN_PREPARATION, et s'arretent des qu'elle est SERVIE ou ANNULEE. L'index `(statut, dernier_rappel_le)` sert a la tache de fond qui cherche les commandes a relancer.
+
+### Champs ajoutes a des tables existantes
+
+| Table | Champ | Role |
+|---|---|---|
+| `organisation` | `compteur_commandes` | Dernier numero de commande donne. Augmente a chaque commande, ce qui donne le numero court ("numero 14"). |
+| `organisation` | `catalogue_actif` | Le module catalogue est active (faux par defaut). |
+| `organisation` | `avis_actif` | Le module avis est active (vrai par defaut). Avec `catalogue_actif`, il decide ce que propose le QR : avis, catalogue ou les deux. |
+| `organisation` | `intervalle_rappel_minutes` | Delai entre deux rappels d'une commande sans changement de statut (30 par defaut). |
+| `avis` | `commande_id`, `produit_id` | Avis donne sur un produit d'une commande. Un seul avis par produit et par commande. |
+| `avis` | `consentement_publication` | Le client a coche la case dediee a la publication de son commentaire (faux par defaut). |
+| `avis` | `publie_par_id`, `publie_le` | Responsable qui a choisi de publier le commentaire, et date de publication. Vides tant que l'avis n'est pas publie. |
+| `avis` | `prenom_affiche` | Prenom montre avec le commentaire publie. Jamais les coordonnees du client. |
+
+### Regles de ce lot
+
+- Prix en FCFA : nombres entiers, sans decimales.
+- Nom et prix sont copies dans `commande_ligne` : changer un prix plus tard ne modifie pas les anciennes commandes.
+- Le prix d'une commande est toujours recalcule par le serveur, jamais pris du telephone.
+- `organisation_id` est present sur chaque nouvelle table (isolation entre organisations).
+- Un commentaire n'est publiable que si `consentement_publication` est vrai. Cette regle est appliquee par le code, la base ne peut pas l'imposer.
+- La note moyenne et le nombre d'avis affiches au public sont calcules sur tous les avis. Seuls les commentaires sont choisis.
+- Les images sont rangees dans `televersements/produits`, a cote du serveur, en attendant le volume Docker (jour 4 du planning).

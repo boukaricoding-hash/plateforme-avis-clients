@@ -63,6 +63,13 @@ enum MotifAlerte {
   RAPPEL_DEMANDE
 }
 
+enum StatutCommande {
+  NOUVELLE
+  EN_PREPARATION
+  SERVIE
+  ANNULEE
+}
+
 // ============================================================
 // REFERENCE : secteurs et themes
 // ============================================================
@@ -117,6 +124,10 @@ model Organisation {
   seuil_alerte_nps            Int                @default(6)
   periode_anti_doublon_heures Int                @default(6)
   duree_conservation_mois     Int                @default(24)
+  compteur_commandes          Int                @default(0)
+  catalogue_actif             Boolean            @default(false)
+  avis_actif                  Boolean            @default(true)
+  intervalle_rappel_minutes   Int                @default(30)
   cree_le                     DateTime           @default(now())
   modifie_le                  DateTime           @updatedAt
   supprime_le                 DateTime?
@@ -136,6 +147,12 @@ model Organisation {
   audit_logs          AuditLog[]
   acces_support       AccesSupport[]
   jetons_invitation   JetonInvitation[]
+  categories_produits CategorieProduit[]
+  produits            Produit[]
+  images_produits     ImageProduit[]
+  commandes           Commande[]
+  commandes_lignes    CommandeLigne[]
+  commandes_suivis    CommandeSuivi[]
 
   @@index([secteur_id])
   @@map("organisation")
@@ -159,6 +176,7 @@ model Site {
   utilisateurs_sites  UtilisateurSite[]
   avis                Avis[]
   agregats_quotidiens AgregatQuotidien[]
+  commandes           Commande[]
 
   @@index([organisation_id])
   @@map("site")
@@ -185,6 +203,7 @@ model PointContact {
   scans               Scan[]
   avis                Avis[]
   agregats_quotidiens AgregatQuotidien[]
+  commandes           Commande[]
 
   @@index([organisation_id])
   @@index([site_id])
@@ -219,6 +238,8 @@ model Utilisateur {
   notifications           Notification[]
   audit_logs              AuditLog[]
   acces_support_accordes  AccesSupport[]
+  commandes_suivis        CommandeSuivi[]
+  avis_publies            Avis[]                     @relation("AvisPublicationResponsable")
 
   @@index([organisation_id])
   @@map("utilisateur")
@@ -327,42 +348,56 @@ model Scan {
 }
 
 model Avis {
-  id                String           @id @default(uuid()) @db.Uuid
-  organisation_id   String           @db.Uuid
-  site_id           String           @db.Uuid
-  point_contact_id  String           @db.Uuid
-  version_id        String           @db.Uuid
-  soumis_le         DateTime         @default(now())
-  langue            String           @default("fr")
-  appareil          String?
-  note_globale      Float?
-  nps               Int?
-  commentaire       String?          @db.Text
-  contact_nom       String?
-  contact_tel       String?
-  contact_email     String?
-  consentement      Boolean          @default(false)
-  rappel_demande    Boolean          @default(false)
-  statut_traitement StatutTraitement @default(NOUVEAU)
-  empreinte         String?
-  produit_ou_lot    String?
-  cle_idempotence   String?          @unique
-  supprime_le       DateTime?
+  id                       String           @id @default(uuid()) @db.Uuid
+  organisation_id          String           @db.Uuid
+  site_id                  String           @db.Uuid
+  point_contact_id         String           @db.Uuid
+  version_id               String           @db.Uuid
+  soumis_le                DateTime         @default(now())
+  langue                   String           @default("fr")
+  appareil                 String?
+  note_globale             Float?
+  nps                      Int?
+  commentaire              String?          @db.Text
+  contact_nom              String?
+  contact_tel              String?
+  contact_email            String?
+  consentement             Boolean          @default(false)
+  rappel_demande           Boolean          @default(false)
+  statut_traitement        StatutTraitement @default(NOUVEAU)
+  empreinte                String?
+  produit_ou_lot           String?
+  commande_id              String?          @db.Uuid
+  produit_id               String?          @db.Uuid
+  cle_idempotence          String?          @unique
+  consentement_publication Boolean          @default(false)
+  publie_par_id            String?          @db.Uuid
+  publie_le                DateTime?
+  prenom_affiche           String?
+  supprime_le              DateTime?
 
   organisation  Organisation         @relation(fields: [organisation_id], references: [id])
   site          Site                 @relation(fields: [site_id], references: [id])
   point_contact PointContact         @relation(fields: [point_contact_id], references: [id])
   version       QuestionnaireVersion @relation(fields: [version_id], references: [id])
+  commande      Commande?            @relation(fields: [commande_id], references: [id])
+  produit       Produit?             @relation(fields: [produit_id], references: [id])
+  publie_par    Utilisateur?         @relation("AvisPublicationResponsable", fields: [publie_par_id], references: [id])
   reponses      Reponse[]
   suivis        AvisSuivi[]
   alerte        Alerte?
   notifications Notification[]
 
+  @@unique([commande_id, produit_id])
   @@index([organisation_id, soumis_le])
   @@index([point_contact_id, soumis_le])
   @@index([site_id, soumis_le])
   @@index([organisation_id, statut_traitement])
   @@index([point_contact_id, empreinte, soumis_le])
+  @@index([produit_id, soumis_le])
+  @@index([commande_id])
+  @@index([organisation_id, publie_le])
+  @@index([publie_par_id])
   @@map("avis")
 }
 
@@ -383,6 +418,148 @@ model Reponse {
   @@index([organisation_id, question_id])
   @@index([question_id])
   @@map("reponse")
+}
+
+// ============================================================
+// CATALOGUE : categories, produits, images
+// Prix en FCFA : nombres entiers, sans decimales.
+// ============================================================
+
+model CategorieProduit {
+  id              String    @id @default(uuid()) @db.Uuid
+  organisation_id String    @db.Uuid
+  nom             String
+  ordre           Int       @default(0)
+  actif           Boolean   @default(true)
+  cree_le         DateTime  @default(now())
+  modifie_le      DateTime  @updatedAt
+  supprime_le     DateTime?
+
+  organisation Organisation @relation(fields: [organisation_id], references: [id])
+  produits     Produit[]
+
+  @@index([organisation_id, ordre])
+  @@map("categorie_produit")
+}
+
+model Produit {
+  id              String    @id @default(uuid()) @db.Uuid
+  organisation_id String    @db.Uuid
+  categorie_id    String    @db.Uuid
+  nom             String
+  description     String?   @db.Text
+  prix            Int
+  actif           Boolean   @default(true)
+  en_rupture      Boolean   @default(false)
+  ordre           Int       @default(0)
+  cree_le         DateTime  @default(now())
+  modifie_le      DateTime  @updatedAt
+  supprime_le     DateTime?
+
+  organisation    Organisation     @relation(fields: [organisation_id], references: [id])
+  categorie       CategorieProduit @relation(fields: [categorie_id], references: [id])
+  images          ImageProduit[]
+  lignes_commande CommandeLigne[]
+  avis            Avis[]
+
+  @@index([organisation_id, categorie_id])
+  @@index([categorie_id])
+  @@map("produit")
+}
+
+model ImageProduit {
+  id              String   @id @default(uuid()) @db.Uuid
+  organisation_id String   @db.Uuid
+  produit_id      String   @db.Uuid
+  chemin          String
+  ordre           Int      @default(0)
+  cree_le         DateTime @default(now())
+
+  organisation Organisation @relation(fields: [organisation_id], references: [id])
+  produit      Produit      @relation(fields: [produit_id], references: [id])
+
+  @@index([produit_id, ordre])
+  @@index([organisation_id])
+  @@map("image_produit")
+}
+
+// ============================================================
+// COMMANDES : commande, lignes, historique des statuts
+// Le numero court est un compteur sur l'organisation.
+// Le jeton de suivi du client est stocke sous forme de hachage.
+// ============================================================
+
+model Commande {
+  id                String         @id @default(uuid()) @db.Uuid
+  organisation_id   String         @db.Uuid
+  site_id           String         @db.Uuid
+  point_contact_id  String?        @db.Uuid
+  numero            Int
+  statut            StatutCommande @default(NOUVELLE)
+  client_nom        String?
+  client_tel        String?
+  total             Int            @default(0)
+  remarque          String?        @db.Text
+  cle_idempotence   String?        @unique
+  dernier_rappel_le DateTime?
+  nombre_rappels    Int            @default(0)
+  jeton_suivi_hash  String         @unique
+  cree_le           DateTime       @default(now())
+  modifie_le        DateTime       @updatedAt
+
+  organisation  Organisation    @relation(fields: [organisation_id], references: [id])
+  site          Site            @relation(fields: [site_id], references: [id])
+  point_contact PointContact?   @relation(fields: [point_contact_id], references: [id])
+  lignes        CommandeLigne[]
+  suivis        CommandeSuivi[]
+  avis          Avis[]
+
+  @@unique([organisation_id, numero])
+  @@index([organisation_id, cree_le])
+  @@index([organisation_id, statut])
+  @@index([site_id, cree_le])
+  @@index([point_contact_id])
+  @@index([statut, dernier_rappel_le])
+  @@map("commande")
+}
+
+model CommandeLigne {
+  id              String @id @default(uuid()) @db.Uuid
+  organisation_id String @db.Uuid
+  commande_id     String @db.Uuid
+  produit_id      String @db.Uuid
+  nom_produit     String
+  prix_unitaire   Int
+  quantite        Int    @default(1)
+
+  organisation Organisation @relation(fields: [organisation_id], references: [id])
+  commande     Commande     @relation(fields: [commande_id], references: [id])
+  produit      Produit      @relation(fields: [produit_id], references: [id])
+
+  @@unique([commande_id, produit_id])
+  @@index([organisation_id])
+  @@index([produit_id])
+  @@map("commande_ligne")
+}
+
+model CommandeSuivi {
+  id              String          @id @default(uuid()) @db.Uuid
+  organisation_id String          @db.Uuid
+  commande_id     String          @db.Uuid
+  utilisateur_id  String?         @db.Uuid
+  type            TypeSuivi
+  ancien_statut   StatutCommande?
+  nouveau_statut  StatutCommande?
+  commentaire     String?         @db.Text
+  cree_le         DateTime        @default(now())
+
+  organisation Organisation @relation(fields: [organisation_id], references: [id])
+  commande     Commande     @relation(fields: [commande_id], references: [id])
+  utilisateur  Utilisateur? @relation(fields: [utilisateur_id], references: [id])
+
+  @@index([commande_id, cree_le])
+  @@index([organisation_id])
+  @@map("commande_suivi")
 }
 
 // ============================================================

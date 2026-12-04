@@ -655,3 +655,59 @@ Une entree par jour : ce qui a ete fait, les decisions prises, ce qui reste. Cel
 - Avant la fusion : verifier dans l'onglet Actions de GitHub que le test "Tests" de la branche a une coche verte.
 - `npm audit fix --force` ne se lance jamais.
 - Le client Prisma (`backend/generated/`) reste ignore par Git : GitHub Actions le genere a chaque lancement.
+
+## Catalogue jour 1 - jeudi 3 decembre 2026 : base de donnees et API du catalogue
+
+**Fait**
+- Branche `catalogue-jour-1-base-et-api`, une seule pull request a la fin. C'est le jour 1 du planning en 4 jours (catalogue, commandes, avis publics).
+- `backend/package.json` et `package-lock.json` : ajout de `sharp` (reduction et conversion des images en WebP).
+- `backend/prisma/schema.prisma` et migration `catalogue_commandes_avis` : 6 nouvelles tables (`categorie_produit`, `produit`, `image_produit`, `commande`, `commande_ligne`, `commande_suivi`), le champ `compteur_commandes` sur `organisation`, les champs `commande_id` et `produit_id` sur `avis`. La base passe de 22 a 28 tables.
+- `modeles-sectoriels.ts` : themes et questionnaire modele du secteur Commerce (le seed s'arrete si un secteur n'en a pas).
+- `catalogue-demo.ts` et `seed.ts` : secteur Commerce et catalogue du restaurant de demonstration (4 categories, 12 produits).
+- `backend/src/modules/catalogue/` : validations, services (categories, produits, images), controleurs et routes sous `/api/v1/catalogue`. Categories et produits : lister, creer, modifier, supprimer (plus lire un produit). Images : ajouter, retirer, changer l'ordre.
+- `backend/src/app.ts` : 10 lignes pour brancher les routes et le dossier public des images (`/api/v1/images-produits`).
+- `backend/tests/integration/isolation-catalogue.test.ts` : 9 tests (visiteur non connecte, Gestionnaire en lecture seule, isolation entre organisations pour les listes, les elements, les categories et les images, organisation refusee dans la requete, image WebP de 1200 pixels au plus). Les 9 passent sur le PC.
+
+**Decisions**
+- Le Responsable fait tout. Le Gestionnaire peut seulement lister et lire le catalogue.
+- Prix en FCFA : entiers, de 1 a 10 000 000. Nom de categorie : 60 caracteres au plus, nom de produit : 120, description : 1000.
+- Images : JPEG, PNG ou WebP reconnus d'apres leur contenu (le SVG est refuse), 5 Mo au plus, 10 images au plus par produit, reduites a 1200 pixels sur le plus grand cote et converties en WebP (qualite 80). Le fichier prend un nom genere au hasard ; la base garde seulement ce nom.
+- Les images sont rangees dans `televersements/produits` a cote du serveur (ou dans `IMAGES_PRODUITS_DOSSIER` si renseigne). Le volume Docker et la sauvegarde des images sont prevus au jour 4.
+- Les categories et les produits se suppriment avec `supprime_le` (suppression logique).
+- Numero de commande court : compteur sur l'organisation. Jeton de suivi du client : stocke hache (`jeton_suivi_hash`).
+- Table `commande_suivi` ajoutee par rapport au planning : historique des statuts avec auteur et date, comme `avis_suivi`.
+
+**A faire ensuite**
+- Entree du jour dans `apres-un-pull.md`.
+- Verifier le soir du planning : tables visibles dans Prisma Studio, produit avec 3 images dans Thunder Client (images servies, legeres, en WebP). Pas encore confirme au moment de cette entree.
+- Avant le jour 2, une migration est a prevoir pour des champs du planning qui ne sont pas dans le schema : `catalogue actif`, `avis actif` et intervalle de rappel sur `organisation` ; consentement de publication, `publie par` et prenom affiche sur `avis` ; remarque, cle unique anti-doublon, dernier rappel et nombre de rappels sur `commande`.
+- Cloture : `git branch --show-current`, `git status --short`, pull request vers main (titre : "Catalogue jour 1 : base de donnees et API du catalogue"), fusion, `git checkout main` puis `git pull`.
+
+**Points d'attention**
+- Statuts d'une commande dans le schema : NOUVELLE, EN_PREPARATION, PRETE, LIVREE, ANNULEE. Le planning proposait Nouvelle, En preparation, Servie, Annulee : a trancher avant le jour 2 (les rappels s'arretent a un statut final).
+- Le produit n'a qu'un champ `disponible` (le planning prevoyait `actif` et `en rupture` separes).
+- Verifier dans l'onglet Actions de GitHub que le test "Tests" de la branche a une coche verte avant la fusion.
+
+## Catalogue jour 1 (suite) - vendredi 4 decembre 2026 : champs du planning
+
+**Fait**
+- Meme branche `catalogue-jour-1-base-et-api`. Le planning du 1er decembre (PDF) demandait des champs absents du schema du 3 decembre : on les ajoute avant le jour 2, pour ne pas revenir dessus.
+- `backend/prisma/schema.prisma` et migration `champs_planning_catalogue` : sur `organisation`, `catalogue_actif` (faux par defaut), `avis_actif` (vrai) et `intervalle_rappel_minutes` (30) ; sur `avis`, `consentement_publication`, `publie_par_id`, `publie_le` et `prenom_affiche` ; sur `commande`, `remarque`, `cle_idempotence` (unique), `dernier_rappel_le` et `nombre_rappels` ; sur `produit`, `actif` et `en_rupture` a la place de `disponible`.
+- Statuts de commande alignes sur le PDF : NOUVELLE, EN_PREPARATION, SERVIE, ANNULEE (PRETE et LIVREE retires).
+- `catalogue-demo.ts` et `seed.ts` : `actif` et `en_rupture` ; le produit de demonstration en rupture reste pour tester le refus de commande ; `catalogue_actif` et `avis_actif` actives pour le restaurant de demonstration.
+- `validations/catalogue.ts`, `services/produits.ts` et `produits.controleur.ts` : `actif` et `en_rupture` a la place de `disponible`. `PATCH /produits/:id` sert a activer, desactiver et marquer en rupture.
+- `schema-des-tables.md` : tables et statuts mis a jour. Sans changement : `catalogue.routes.ts` (pas de nouvelle route) et `isolation-catalogue.test.ts`.
+
+**Decisions**
+- Un produit inactif est cache du catalogue public ; un produit en rupture reste visible mais ne peut pas etre commande.
+- Les rappels continuent tant que la commande est NOUVELLE ou EN_PREPARATION et s'arretent a SERVIE ou ANNULEE.
+- Les deux points d'attention de l'entree du 3 decembre (statuts, champ `disponible`) sont regles.
+
+**A faire ensuite**
+- Entree du jour dans `apres-un-pull.md` (migration `champs_planning_catalogue` a appliquer).
+- Relancer `npm test` dans `backend` : pas encore fait au moment de cette entree.
+- Verifier le soir du planning : tables dans Prisma Studio, produit avec 3 images dans Thunder Client (images servies, legeres, en WebP).
+- Cloture : pull request vers main, fusion, `git checkout main` puis `git pull`.
+
+**Points d'attention**
+- La migration retire `disponible` sans le convertir en `actif` et `en_rupture` : toutes les lignes existantes de `produit` deviennent actif = vrai et en rupture = faux. Le seed ne modifie pas un produit deja present : sur une base qui avait deja le catalogue de demonstration, remettre le produit de demonstration en rupture (Prisma Studio ou PATCH) avant le test de refus du jour 2.

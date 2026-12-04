@@ -9,6 +9,7 @@ import {
   type ModeleSectoriel,
   type QuestionModele,
 } from "./donnees-initiales/secteurs/modeles-sectoriels";
+import { CATALOGUE_DEMO } from "./donnees-initiales/demonstration/catalogue-demo";
 
 const adapter = new PrismaPg({ connectionString: process.env["DATABASE_URL"] });
 const prisma = new PrismaClient({ adapter });
@@ -33,6 +34,7 @@ const SECTEURS: SecteurDepart[] = [
   { code: "education", nom_fr: "Éducation", nom_en: "Education", vocabulaire: { point_contact: "salle" } },
   { code: "agroalimentaire", nom_fr: "Agroalimentaire", nom_en: "Food industry", vocabulaire: { point_contact: "produit" } },
   { code: "evenement", nom_fr: "Événement", nom_en: "Event", vocabulaire: { point_contact: "stand" } },
+  { code: "commerce", nom_fr: "Commerce", nom_en: "Retail", vocabulaire: { point_contact: "comptoir" } },
   { code: "general", nom_fr: "Général", nom_en: "General", vocabulaire: { point_contact: "point de contact" } },
 ];
 
@@ -94,6 +96,47 @@ async function installerModele(
       },
     },
   });
+}
+
+// Installe le catalogue de demonstration : on n'ajoute que les categories et les produits qui manquent
+// (un catalogue modifie par le responsable n'est jamais ecrase, comme pour les tables).
+async function installerCatalogueDemo(organisationId: string): Promise<void> {
+  for (const [indexCategorie, categorieDemo] of CATALOGUE_DEMO.entries()) {
+    let categorie = await prisma.categorieProduit.findFirst({
+      where: { organisation_id: organisationId, nom: categorieDemo.nom, supprime_le: null },
+    });
+    if (!categorie) {
+      categorie = await prisma.categorieProduit.create({
+        data: { organisation_id: organisationId, nom: categorieDemo.nom, ordre: indexCategorie + 1 },
+      });
+    }
+
+    for (const [indexProduit, produitDemo] of categorieDemo.produits.entries()) {
+      const existe = await prisma.produit.findFirst({
+        where: {
+          organisation_id: organisationId,
+          categorie_id: categorie.id,
+          nom: produitDemo.nom,
+          supprime_le: null,
+        },
+        select: { id: true },
+      });
+      if (!existe) {
+        await prisma.produit.create({
+          data: {
+            organisation_id: organisationId,
+            categorie_id: categorie.id,
+            nom: produitDemo.nom,
+            description: produitDemo.description,
+            prix: produitDemo.prix,
+            actif: produitDemo.actif,
+            en_rupture: produitDemo.en_rupture,
+            ordre: indexProduit + 1,
+          },
+        });
+      }
+    }
+  }
 }
 
 function lireVariable(nom: string): string {
@@ -160,7 +203,19 @@ async function main() {
   });
   if (!organisation) {
     organisation = await prisma.organisation.create({
-      data: { nom: NOM_ORGANISATION, secteur_id: idRestauration, statut: "ACTIF" },
+      data: {
+        nom: NOM_ORGANISATION,
+        secteur_id: idRestauration,
+        statut: "ACTIF",
+        catalogue_actif: true,
+        avis_actif: true,
+      },
+    });
+  } else if (!organisation.catalogue_actif || !organisation.avis_actif) {
+    // la demonstration propose toujours les avis et le catalogue : on remet les deux a vrai
+    organisation = await prisma.organisation.update({
+      where: { id: organisation.id },
+      data: { catalogue_actif: true, avis_actif: true },
     });
   }
 
@@ -216,6 +271,9 @@ async function main() {
     }
   }
 
+  // 6. Catalogue de demonstration (4 categories, 12 produits)
+  await installerCatalogueDemo(organisation.id);
+
   console.log("Donnees de depart : ok.");
   console.log("Secteurs : " + (await prisma.secteur.count()));
   console.log("Themes : " + (await prisma.theme.count()));
@@ -226,6 +284,8 @@ async function main() {
   console.log("Utilisateurs : " + (await prisma.utilisateur.count()));
   console.log("Sites : " + (await prisma.site.count()));
   console.log("Points de contact : " + (await prisma.pointContact.count()));
+  console.log("Categories de produits : " + (await prisma.categorieProduit.count()));
+  console.log("Produits : " + (await prisma.produit.count()));
 }
 
 main()

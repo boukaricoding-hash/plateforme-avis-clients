@@ -53,7 +53,7 @@ const ordre = z
   .max(10_000, "L'ordre ne doit pas dépasser 10 000.");
 
 const actif = z.boolean({ error: "Le champ actif doit être vrai ou faux." });
-const disponible = z.boolean({ error: "Le champ disponible doit être vrai ou faux." });
+const enRupture = z.boolean({ error: "Le champ en_rupture doit être vrai ou faux." });
 const categorieId = z.uuid("Identifiant de catégorie invalide.");
 
 // Sans ordre envoye, le service place l'element a la fin de la liste.
@@ -78,8 +78,9 @@ export const schemaCreationProduit = z.strictObject({
   nom: nomProduit,
   description: description.optional(),
   prix,
-  // false = produit en rupture
-  disponible: disponible.default(true),
+  // actif false = produit cache du catalogue ; en_rupture true = visible mais non commandable
+  actif: actif.default(true),
+  en_rupture: enRupture.default(false),
   ordre: ordre.optional(),
 });
 
@@ -90,7 +91,9 @@ export const schemaModificationProduit = z
     // null efface la description.
     description: description.nullable().optional(),
     prix: prix.optional(),
-    disponible: disponible.optional(),
+    // sert a activer, desactiver et marquer en rupture
+    actif: actif.optional(),
+    en_rupture: enRupture.optional(),
     ordre: ordre.optional(),
   })
   .refine((donnees) => Object.keys(donnees).length > 0, {

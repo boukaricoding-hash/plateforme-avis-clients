@@ -267,6 +267,9 @@ export async function creerAvis(
 
   // 4. Coordonnees : enregistrees seulement si le client a coche la case de consentement.
   const consentement = corps.consentement === true;
+  // Publication du commentaire : case dediee, utile seulement s'il y a un commentaire.
+  // Le prenom affiche n'est garde que si le client a accepte la publication.
+  const consentementPublication = corps.consentement_publication === true && commentaire !== null;
   const cle =
     corps.cle_unique !== undefined ? cleStockee(contexte.point_contact_id, corps.cle_unique) : null;
 
@@ -287,6 +290,8 @@ export async function creerAvis(
         contact_nom: consentement ? texteOuNull(corps.contact_nom) : null,
         contact_tel: consentement ? texteOuNull(corps.contact_tel) : null,
         contact_email: consentement ? texteOuNull(corps.contact_email) : null,
+        consentement_publication: consentementPublication,
+        prenom_affiche: consentementPublication ? texteOuNull(corps.prenom_affiche) : null,
         cle_idempotence: cle,
         empreinte,
         reponses: { create: aEnregistrer },

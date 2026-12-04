@@ -14,6 +14,11 @@ import {
   OPTIONS_COOKIE_APPAREIL,
 } from "../services/anti-doublon";
 import { apresCreationAvis } from "../services/apres-creation-avis";
+import {
+  lireAvisPublics,
+  type EtatErreurAvisPublics,
+  type ResultatAvisPublics,
+} from "../services/avis-publics";
 
 // Une erreur claire par situation : l'application du client choisit la page a afficher avec "code".
 const ERREURS: Record<EtatErreurPublic, { statut: number; code: string; message: string }> = {
@@ -53,6 +58,41 @@ export async function lireLeQuestionnairePublic(req: Request, res: Response): Pr
 
   if (resultat.etat !== "ok") {
     const erreur = ERREURS[resultat.etat];
+    res.status(erreur.statut).json({ code: erreur.code, message: erreur.message, details: null });
+    return;
+  }
+
+  res.status(200).json(resultat.donnees);
+}
+
+// Erreurs de la lecture des avis publics : memes codes que le questionnaire, plus le module avis desactive.
+const ERREURS_AVIS_PUBLICS: Record<
+  EtatErreurAvisPublics,
+  { statut: number; code: string; message: string }
+> = {
+  qr_inconnu: ERREURS.qr_inconnu,
+  qr_desactive: ERREURS.qr_desactive,
+  organisation_suspendue: ERREURS.organisation_suspendue,
+  avis_inactif: {
+    statut: 409,
+    code: "AVIS_INACTIF",
+    message: "Les avis ne sont pas disponibles pour le moment.",
+  },
+};
+
+// GET /public/q/:code/avis-publics : note moyenne, nombre d'avis et commentaires publies.
+export async function lireLesAvisPublics(req: Request, res: Response): Promise<void> {
+  // Les avis publies peuvent changer a tout moment : on interdit la mise en cache.
+  res.set("Cache-Control", "no-store");
+
+  // Un code mal forme recoit la meme reponse qu'un code inconnu.
+  const lecture = schemaCodePublic.safeParse(req.params);
+  const resultat: ResultatAvisPublics = lecture.success
+    ? await lireAvisPublics(lecture.data.code)
+    : { etat: "qr_inconnu" };
+
+  if (resultat.etat !== "ok") {
+    const erreur = ERREURS_AVIS_PUBLICS[resultat.etat];
     res.status(erreur.statut).json({ code: erreur.code, message: erreur.message, details: null });
     return;
   }

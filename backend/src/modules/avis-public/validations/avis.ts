@@ -69,6 +69,17 @@ export const schemaCorpsAvis = z.object({
   contact_tel: contactTel.optional(),
   contact_email: contactEmail.optional(),
   consentement: z.boolean({ error: 'Le consentement doit etre vrai ou faux.' }).optional(),
+  // Etape 3 (commentaire) : case dediee a la publication du commentaire sur la page publique.
+  // Distincte du consentement aux coordonnees. Faux ou absent : jamais publiable.
+  consentement_publication: z
+    .boolean({ error: 'Le consentement de publication doit etre vrai ou faux.' })
+    .optional(),
+  // Prenom affiche a cote du commentaire publie (facultatif, jamais de nom de famille).
+  prenom_affiche: z
+    .string({ error: 'Le prenom doit etre un texte.' })
+    .trim()
+    .max(40, { error: 'Le prenom est trop long (40 caracteres maximum).' })
+    .optional(),
 
   // Etape 5 : champ piege (honeypot). Cache pour les humains, rempli par les robots.
   site_web: z.string().max(500).optional(),

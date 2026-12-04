@@ -687,3 +687,27 @@ Une entree par jour : ce qui a ete fait, les decisions prises, ce qui reste. Cel
 - Statuts d'une commande dans le schema : NOUVELLE, EN_PREPARATION, PRETE, LIVREE, ANNULEE. Le planning proposait Nouvelle, En preparation, Servie, Annulee : a trancher avant le jour 2 (les rappels s'arretent a un statut final).
 - Le produit n'a qu'un champ `disponible` (le planning prevoyait `actif` et `en rupture` separes).
 - Verifier dans l'onglet Actions de GitHub que le test "Tests" de la branche a une coche verte avant la fusion.
+
+## Catalogue jour 1 (suite) - vendredi 4 decembre 2026 : champs du planning
+
+**Fait**
+- Meme branche `catalogue-jour-1-base-et-api`. Le planning du 1er decembre (PDF) demandait des champs absents du schema du 3 decembre : on les ajoute avant le jour 2, pour ne pas revenir dessus.
+- `backend/prisma/schema.prisma` et migration `champs_planning_catalogue` : sur `organisation`, `catalogue_actif` (faux par defaut), `avis_actif` (vrai) et `intervalle_rappel_minutes` (30) ; sur `avis`, `consentement_publication`, `publie_par_id`, `publie_le` et `prenom_affiche` ; sur `commande`, `remarque`, `cle_idempotence` (unique), `dernier_rappel_le` et `nombre_rappels` ; sur `produit`, `actif` et `en_rupture` a la place de `disponible`.
+- Statuts de commande alignes sur le PDF : NOUVELLE, EN_PREPARATION, SERVIE, ANNULEE (PRETE et LIVREE retires).
+- `catalogue-demo.ts` et `seed.ts` : `actif` et `en_rupture` ; le produit de demonstration en rupture reste pour tester le refus de commande ; `catalogue_actif` et `avis_actif` actives pour le restaurant de demonstration.
+- `validations/catalogue.ts`, `services/produits.ts` et `produits.controleur.ts` : `actif` et `en_rupture` a la place de `disponible`. `PATCH /produits/:id` sert a activer, desactiver et marquer en rupture.
+- `schema-des-tables.md` : tables et statuts mis a jour. Sans changement : `catalogue.routes.ts` (pas de nouvelle route) et `isolation-catalogue.test.ts`.
+
+**Decisions**
+- Un produit inactif est cache du catalogue public ; un produit en rupture reste visible mais ne peut pas etre commande.
+- Les rappels continuent tant que la commande est NOUVELLE ou EN_PREPARATION et s'arretent a SERVIE ou ANNULEE.
+- Les deux points d'attention de l'entree du 3 decembre (statuts, champ `disponible`) sont regles.
+
+**A faire ensuite**
+- Entree du jour dans `apres-un-pull.md` (migration `champs_planning_catalogue` a appliquer).
+- Relancer `npm test` dans `backend` : pas encore fait au moment de cette entree.
+- Verifier le soir du planning : tables dans Prisma Studio, produit avec 3 images dans Thunder Client (images servies, legeres, en WebP).
+- Cloture : pull request vers main, fusion, `git checkout main` puis `git pull`.
+
+**Points d'attention**
+- La migration retire `disponible` sans le convertir en `actif` et `en_rupture` : toutes les lignes existantes de `produit` deviennent actif = vrai et en rupture = faux. Le seed ne modifie pas un produit deja present : sur une base qui avait deja le catalogue de demonstration, remettre le produit de demonstration en rupture (Prisma Studio ou PATCH) avant le test de refus du jour 2.

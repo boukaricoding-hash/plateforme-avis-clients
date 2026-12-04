@@ -14,7 +14,8 @@ const SELECTION_PRODUIT = {
   nom: true,
   description: true,
   prix: true,
-  disponible: true,
+  actif: true,
+  en_rupture: true,
   ordre: true,
   cree_le: true,
   images: {
@@ -29,7 +30,8 @@ type ProduitLu = {
   nom: string;
   description: string | null;
   prix: number;
-  disponible: boolean;
+  actif: boolean;
+  en_rupture: boolean;
   ordre: number;
   cree_le: Date;
   images: { id: string; chemin: string; ordre: number }[];
@@ -43,7 +45,8 @@ function mettreEnForme(produit: ProduitLu) {
     nom: produit.nom,
     description: produit.description,
     prix: produit.prix,
-    disponible: produit.disponible,
+    actif: produit.actif,
+    en_rupture: produit.en_rupture,
     ordre: produit.ordre,
     cree_le: produit.cree_le,
     images: produit.images.map(mettreEnFormeImage),
@@ -129,7 +132,8 @@ export async function creerProduit(
       nom: donnees.nom,
       description: descriptionPourBase(donnees.description),
       prix: donnees.prix,
-      disponible: donnees.disponible,
+      actif: donnees.actif,
+      en_rupture: donnees.en_rupture,
       ordre,
     },
     select: SELECTION_PRODUIT,
@@ -159,7 +163,8 @@ export async function modifierProduit(
         ? { description: descriptionPourBase(donnees.description) }
         : {}),
       ...(donnees.prix !== undefined ? { prix: donnees.prix } : {}),
-      ...(donnees.disponible !== undefined ? { disponible: donnees.disponible } : {}),
+      ...(donnees.actif !== undefined ? { actif: donnees.actif } : {}),
+      ...(donnees.en_rupture !== undefined ? { en_rupture: donnees.en_rupture } : {}),
       ...(donnees.ordre !== undefined ? { ordre: donnees.ordre } : {}),
     },
   });

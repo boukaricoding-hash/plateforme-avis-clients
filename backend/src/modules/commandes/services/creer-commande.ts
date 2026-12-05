@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "../../../configuration/base-de-donnees";
+import { envoyerEmailsNouvelleCommande } from "./email-commande";
 import { empreinteJeton } from "../../authentification/services/sessions";
 import type { ErreurChamp } from "../../avis-public/services/creer-avis";
 import type { CorpsCommande } from "../validations/commandes";
@@ -291,6 +292,12 @@ export async function creerCommande(
     } catch (erreur) {
       console.error("Notification non creee pour la commande " + commande.id + " :", erreur);
     }
+
+    // 8. E-mail aux memes destinataires. On n'attend pas le serveur de messagerie :
+    // le client ne doit jamais attendre un e-mail pour voir sa commande confirmee.
+    void envoyerEmailsNouvelleCommande(commande.id).catch((erreur: unknown) => {
+      console.error("E-mail non envoye pour la commande " + commande.id + " :", erreur);
+    });
 
     return { etat: "ok", commande: { ...commande, jeton_suivi: jeton }, deja_existante: false };
   } catch (erreur) {

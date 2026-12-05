@@ -1,5 +1,6 @@
 import type {
   CorpsChangementStatut,
+  CorpsPublicationAvis,
   FicheAvis,
   LigneSuivi,
   OrdreTri,
@@ -7,6 +8,7 @@ import type {
   ReponseFicheAvis,
   ReponseListeAvis,
   ReponseNoteInterne,
+  ReponsePublicationAvis,
   TriAvis,
 } from '../types/avis'
 import type { StatutTraitement } from '../types/tableau-de-bord'
@@ -28,6 +30,8 @@ export type ParametresListeAvis = {
   // Avis qui ont declenche une alerte.
   negatifs?: boolean
   avec_commentaire?: boolean
+  // Avis dont le commentaire est affiche publiquement (true) ou non (false).
+  publie?: boolean
   note_min?: number
   note_max?: number
   tri?: TriAvis
@@ -88,4 +92,22 @@ export async function ajouterNoteAvis(id: string, commentaire: string): Promise<
     body: JSON.stringify({ commentaire }),
   })
   return reponse.suivi
+}
+
+// ------------------------------------------------------------
+// Publication d'un commentaire (jour 25)
+// ------------------------------------------------------------
+
+// PATCH /avis/:id/publication : affiche (true) ou retire (false) le commentaire sur la page publique.
+// Responsable seulement (403 pour un Gestionnaire).
+// Erreurs 409 : CONSENTEMENT_MANQUANT (le client n'a pas coche la case), COMMENTAIRE_MANQUANT.
+export function changerPublicationAvis(
+  id: string,
+  publie: boolean,
+): Promise<ReponsePublicationAvis> {
+  const corps: CorpsPublicationAvis = { publie }
+  return appeler<ReponsePublicationAvis>(`/avis/${encodeURIComponent(id)}/publication`, {
+    method: 'PATCH',
+    body: JSON.stringify(corps),
+  })
 }

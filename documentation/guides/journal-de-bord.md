@@ -729,3 +729,15 @@ Une entree par jour : ce qui a ete fait, les decisions prises, ce qui reste. Cel
 - `npx tsc --noEmit` puis `npm test` dans `backend` : resultat complet pas encore confirme au moment de cette entree.
 - Verifications du soir avec Thunder Client : commande valide (201), faux prix recalcule, meme envoi deux fois, rappel avec un intervalle de 1 minute puis arret une fois Servie, commentaire sans consentement, note moyenne egale a celle du tableau de bord.
 - Cloture : pull request vers main, fusion, `git checkout main` puis `git pull`.
+
+## Catalogue jour 2 (suite) - samedi 5 decembre 2026 : e-mail de nouvelle commande
+
+**Fait**
+- E-mail envoye a la nouvelle commande, aux memes personnes que la cloche (responsables et gestionnaires du site), meme avec les alertes groupees. Fichier `commandes/services/email-commande.ts`, appele par `creer-commande.ts`.
+- Test `commandes-email.test.ts` : destinataires, contenu, pas de second e-mail au renvoi, commande gardee si l'envoi echoue.
+- Le point "E-mail de nouvelle commande" de l'entree precedente est regle.
+
+**Limites**
+- Un e-mail refuse n'est pas renvoye automatiquement. Les rappels restent dans la cloche seulement.
+- Pas de lien vers la commande dans l'e-mail : la page Commandes arrive au jour 3.
+- En production, il faut un vrai service d'e-mails.

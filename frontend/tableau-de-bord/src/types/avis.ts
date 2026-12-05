@@ -35,8 +35,8 @@ export type MotifAlerte = 'NOTE_BASSE' | 'NPS_BAS' | 'RAPPEL_DEMANDE'
 // GET /avis (liste)
 // ------------------------------------------------------------
 
-// Une ligne de la liste : meme forme que les avis recents de l'accueil.
-export type LigneAvis = AvisRecent
+// Une ligne de la liste : la forme des avis recents de l'accueil, plus les champs de publication.
+export type LigneAvis = AvisRecent & InfosPublication
 
 export type PaginationAvis = {
   page: number
@@ -119,7 +119,7 @@ export type ContactAvis = {
   email: string | null
 }
 
-export type FicheAvis = {
+export type FicheAvis = InfosPublication & {
   id: string
   // Date ISO complete (UTC).
   soumis_le: string
@@ -130,6 +130,8 @@ export type FicheAvis = {
   commentaire: string | null
   statut_traitement: StatutTraitement
   consentement: boolean
+  // Responsable qui a affiche le commentaire ; null s'il n'est pas publie.
+  publie_par: AuteurPublication | null
   site: { id: string; nom: string }
   point_contact: { id: string; nom: string; type: string }
   version: {
@@ -173,4 +175,39 @@ export type CorpsNoteInterne = {
 // POST /avis/:id/notes : reponse (201).
 export type ReponseNoteInterne = {
   suivi: LigneSuivi
+}
+
+// ------------------------------------------------------------
+// Publication d'un commentaire (jour 25)
+// ------------------------------------------------------------
+
+// Champs de publication presents dans la liste (LigneAvis) et dans la fiche (FicheAvis).
+export type InfosPublication = {
+  // true si le client a coche la case de consentement a la publication de son commentaire.
+  consentement_publication: boolean
+  // Date ISO complete (UTC) ; null = commentaire non affiche publiquement.
+  publie_le: string | null
+  // Prenom que le client a donne pour l'affichage public ; null s'il n'en a pas donne.
+  prenom_affiche: string | null
+}
+
+// Le responsable qui a affiche le commentaire.
+export type AuteurPublication = {
+  id: string
+  nom: string
+}
+
+// PATCH /avis/:id/publication : corps envoye (Responsable seulement).
+// true affiche le commentaire sur la page publique, false le retire.
+// 409 CONSENTEMENT_MANQUANT si le client n'a pas consenti, 409 COMMENTAIRE_MANQUANT s'il n'y a pas de commentaire.
+export type CorpsPublicationAvis = {
+  publie: boolean
+}
+
+// PATCH /avis/:id/publication : reponse (200).
+export type ReponsePublicationAvis = {
+  id: string
+  publie: boolean
+  publie_le: string | null
+  publie_par: AuteurPublication | null
 }

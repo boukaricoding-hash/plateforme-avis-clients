@@ -10,7 +10,9 @@ export type NotificationRecue = {
   id: string
   // Avis concerne ; null si la notification n'est liee a aucun avis.
   avis_id: string | null
-  // Pour l'instant toujours ALERTE_AVIS : on garde un texte libre pour les types futurs.
+  // Commande concernee (nouvelle commande ou rappel) ; null si la notification n'est liee a aucune commande.
+  commande_id: string | null
+  // ALERTE_AVIS, NOUVELLE_COMMANDE ou RAPPEL_COMMANDE : on garde un texte libre pour les types futurs.
   type: string
   titre: string
   message: string | null

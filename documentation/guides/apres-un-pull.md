@@ -93,3 +93,12 @@ Ce guide dit quoi lancer apres avoir recupere le code. Il est mis a jour chaque 
   - Attention : la migration ne convertit pas `disponible`. Sur une base qui avait deja des produits, ils deviennent tous actifs et non en rupture, et le seed ne modifie pas un produit deja present. Remettre le produit de demonstration en rupture (Prisma Studio ou PATCH) avant de tester le refus de commande, au jour 2.
   - Aucune nouvelle variable d'environnement. Pas de nouvel ecran : le demarrage ne change pas (terminal 1 = `cd backend` puis `npm run dev` ; terminal 2 = `cd frontend\\tableau-de-bord` puis `npm run dev`).
   - Avant de fusionner : `npx tsc --noEmit` puis `npm test` dans `backend` (Docker Desktop ouvert, base demarree) : tous les tests doivent passer, y compris `isolation-catalogue.test.ts` (9 tests).
+- Catalogue jour 2 : une nouvelle migration, `notification_commande`, et le client Prisma a regenerer. Apres un pull, dans `backend`, dans cet ordre : `npx prisma generate`, puis `npx prisma migrate deploy` (Docker Desktop ouvert, base demarree). Aucune nouvelle dependance et pas de seed a relancer. Avec Docker, le code du backend change : `docker compose up -d --build` (depuis la racine du projet).
+  - Nouvelles routes publiques sous `/api/v1/public/q/<code>` : `catalogue`, `catalogue/produits/<id>`, `commandes` et `avis-publics`. Nouvelles routes connectees : `/api/v1/commandes` et `PATCH /api/v1/avis/<id>/publication`.
+  - Deux variables facultatives : `LIMITE_CATALOGUE_PAR_MINUTE` (120 par defaut) et `LIMITE_COMMANDES_PAR_MINUTE` (20 par defaut). Inutile de les ajouter dans `backend/.env`.
+  - Au demarrage du backend, on doit lire `Rappels des commandes actifs : un passage chaque minute.`
+  - Pour proposer le catalogue sur un QR code, `catalogue_actif` doit etre vrai sur l'organisation (deja le cas pour le restaurant de demonstration apres le seed du jour 1).
+  - Pas de nouvel ecran (la page Commandes arrive au jour 3). Le demarrage ne change pas : terminal 1 = `cd backend` puis `npm run dev` ; terminal 2 = `cd frontend\tableau-de-bord` puis `npm run dev`.
+  - Avant de fusionner : `npx tsc --noEmit` puis `npm test` dans `backend` : tous les tests doivent passer, anciens et nouveaux.
+- Catalogue jour 2 (suite) : e-mail de nouvelle commande. Aucune migration, aucune dependance, aucune nouvelle variable : il utilise les reglages `SMTP_*` et `EMAIL_EXPEDITEUR` deja dans `backend/.env`.
+  - En local, avec Mailpit demarre, les messages se lisent sur http://localhost:8025.

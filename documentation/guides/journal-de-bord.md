@@ -711,3 +711,33 @@ Une entree par jour : ce qui a ete fait, les decisions prises, ce qui reste. Cel
 
 **Points d'attention**
 - La migration retire `disponible` sans le convertir en `actif` et `en_rupture` : toutes les lignes existantes de `produit` deviennent actif = vrai et en rupture = faux. Le seed ne modifie pas un produit deja present : sur une base qui avait deja le catalogue de demonstration, remettre le produit de demonstration en rupture (Prisma Studio ou PATCH) avant le test de refus du jour 2.
+
+## Catalogue jour 2 - vendredi 4 et samedi 5 decembre 2026 : API publique, commandes, rappels et avis publics
+
+**Fait**
+- Branche `catalogue-jour-2-api-publique-commandes`. Migration `notification_commande` : `commande_id` sur `notification`.
+- Catalogue public : `GET /public/q/:code/catalogue` (recherche sans accents ni majuscules, categorie, pagination) et fiche d'un produit. `GET /public/q/:code` renvoie aussi les modules actifs (avis, catalogue).
+- Commandes : `POST /public/q/:code/commandes` (prix recalcules par le serveur, cle unique, limite de debit) ; cote responsable, liste filtree, detail et changement de statut avec auteur et date.
+- Notification "Nouvelle commande" dans la cloche et rappels des commandes en attente (passage chaque minute, intervalle de l'organisation, rattrapage au redemarrage).
+- Avis publics : `GET /public/q/:code/avis-publics` et `PATCH /avis/:id/publication` (responsable seul, refuse sans consentement).
+- Tests : `commandes-public`, `commandes-rappels`, `avis-publics` et `isolation-commandes`.
+- `schema-des-tables.md` : champ `commande_id` des notifications.
+
+**Reste a faire**
+- E-mail de nouvelle commande, prevu au planning : pas encore fait (seule la cloche previent).
+- Entree du jour dans `apres-un-pull.md`.
+- `npx tsc --noEmit` puis `npm test` dans `backend` : resultat complet pas encore confirme au moment de cette entree.
+- Verifications du soir avec Thunder Client : commande valide (201), faux prix recalcule, meme envoi deux fois, rappel avec un intervalle de 1 minute puis arret une fois Servie, commentaire sans consentement, note moyenne egale a celle du tableau de bord.
+- Cloture : pull request vers main, fusion, `git checkout main` puis `git pull`.
+
+## Catalogue jour 2 (suite) - samedi 5 decembre 2026 : e-mail de nouvelle commande
+
+**Fait**
+- E-mail envoye a la nouvelle commande, aux memes personnes que la cloche (responsables et gestionnaires du site), meme avec les alertes groupees. Fichier `commandes/services/email-commande.ts`, appele par `creer-commande.ts`.
+- Test `commandes-email.test.ts` : destinataires, contenu, pas de second e-mail au renvoi, commande gardee si l'envoi echoue.
+- Le point "E-mail de nouvelle commande" de l'entree precedente est regle.
+
+**Limites**
+- Un e-mail refuse n'est pas renvoye automatiquement. Les rappels restent dans la cloche seulement.
+- Pas de lien vers la commande dans l'e-mail : la page Commandes arrive au jour 3.
+- En production, il faut un vrai service d'e-mails.

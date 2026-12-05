@@ -147,3 +147,11 @@ Les rappels continuent tant que la commande est NOUVELLE ou EN_PREPARATION, et s
 - Un commentaire n'est publiable que si `consentement_publication` est vrai. Cette regle est appliquee par le code, la base ne peut pas l'imposer.
 - La note moyenne et le nombre d'avis affiches au public sont calcules sur tous les avis. Seuls les commentaires sont choisis.
 - Les images sont rangees dans `televersements/produits`, a cote du serveur, en attendant le volume Docker (jour 4 du planning).
+
+### Notifications des commandes (jour 2 du planning catalogue)
+
+| Table | Champ | Role |
+|---|---|---|
+| `notification` | `commande_id` | Commande concernee par la notification (nouvelle commande ou rappel). Vide pour les autres notifications. Index sur ce champ. |
+
+Migration : `notification_commande`.

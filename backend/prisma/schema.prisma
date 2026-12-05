@@ -513,6 +513,7 @@ model Commande {
   lignes        CommandeLigne[]
   suivis        CommandeSuivi[]
   avis          Avis[]
+  notifications Notification[]
 
   @@unique([organisation_id, numero])
   @@index([organisation_id, cree_le])
@@ -611,6 +612,7 @@ model Notification {
   organisation_id String    @db.Uuid
   utilisateur_id  String    @db.Uuid
   avis_id         String?   @db.Uuid
+  commande_id     String?   @db.Uuid
   type            String    @default("ALERTE_AVIS")
   titre           String
   message         String?
@@ -621,9 +623,11 @@ model Notification {
   organisation Organisation @relation(fields: [organisation_id], references: [id])
   utilisateur  Utilisateur  @relation(fields: [utilisateur_id], references: [id])
   avis         Avis?        @relation(fields: [avis_id], references: [id])
+  commande     Commande?    @relation(fields: [commande_id], references: [id])
 
   @@index([utilisateur_id, lue_le])
   @@index([organisation_id])
+  @@index([commande_id])
   @@map("notification")
 }
 

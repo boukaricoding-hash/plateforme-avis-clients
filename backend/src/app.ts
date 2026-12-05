@@ -28,6 +28,9 @@ import { routesAdminVueGlobale } from "./modules/administration/routes/vue-globa
 import { routesAdminSupport } from "./modules/administration/routes/support.routes";
 import { routesAccesSupport } from "./modules/organisations/routes/acces-support.routes";
 import { verifierOrigine } from "./middleware/verifier-origine";
+import { routesCataloguePublic } from "./modules/catalogue-public/routes/catalogue-public.routes";
+import { routesCommandesPublic } from "./modules/commandes/routes/commandes-public.routes";
+import { routesCommandes } from "./modules/commandes/routes/commandes.routes";
 
 export const app = express();
 // Nombre d'intermediaires (tunnel, Nginx) entre le client et le serveur.
@@ -119,7 +122,12 @@ app.use("/api/v1/points-contact", routesPointsContact);
 app.use("/api/v1/points-contact", routesQrCodes);
 app.use("/api/v1/questionnaires", routesQuestionnaires);
 app.use("/api/v1/public", routesAvisPublic);
+// Catalogue et commandes du client (via le QR code) : memes adresses publiques
+app.use("/api/v1/public", routesCataloguePublic);
+app.use("/api/v1/public", routesCommandesPublic);
 app.use("/api/v1/avis", routesAvis);
+// Commandes recues : liste, detail et changement de statut
+app.use("/api/v1/commandes", routesCommandes);
 app.use("/api/v1/notifications", routesNotifications);
 app.use("/api/v1/organisation", routesParametres);
 // Accord de support (le Responsable autorise DTS a lire ses donnees) : meme adresse de base que les parametres

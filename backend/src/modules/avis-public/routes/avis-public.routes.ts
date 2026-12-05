@@ -3,6 +3,7 @@ import { rateLimit } from "express-rate-limit";
 import {
   lireLeQuestionnairePublic,
   creerUnAvisPublic,
+  lireLesAvisPublics,
 } from "../controleurs/avis-public.controleur";
 
 export const routesAvisPublic = Router();
@@ -50,6 +51,23 @@ const limiteScan = rateLimit({
   },
 });
 
+// Anti-robot : lecture des avis publics (ecran de choix du QR code), par minute et par adresse IP.
+// Compteur separe de celui des scans : un meme Wi-Fi ne consomme pas deux fois sa limite par scan.
+// Meme valeur que les scans (LIMITE_SCAN_PAR_MINUTE), lue a chaque requete.
+const limiteLectureAvisPublics = rateLimit({
+  windowMs: 60 * 1000,
+  limit: () => limiteScanParMinute(),
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).json({
+      code: "TROP_DE_REQUETES",
+      message: "Trop de tentatives. Reessayez dans une minute.",
+      details: null,
+    });
+  },
+});
 // Routes publiques : aucune connexion demandee.
 routesAvisPublic.get("/q/:code", limiteScan, lireLeQuestionnairePublic);
 routesAvisPublic.post("/q/:code/avis", limiteEnvoiAvis, creerUnAvisPublic);
+routesAvisPublic.get("/q/:code/avis-publics", limiteLectureAvisPublics, lireLesAvisPublics);

@@ -32,6 +32,9 @@ export const schemaFiltresAvis = z
     negatifs: booleen.optional(),
     avec_commentaire: booleen.optional(),
 
+    // Avis dont le commentaire est affiche publiquement (true) ou non (false).
+    publie: booleen.optional(),
+
     // Tranche de notes (1 a 5), par exemple pour un clic sur l'histogramme.
     note_min: z.coerce.number({ error: "La note doit etre un nombre." }).min(1).max(5).optional(),
     note_max: z.coerce.number({ error: "La note doit etre un nombre." }).min(1).max(5).optional(),

@@ -75,6 +75,10 @@ export function construireFiltre(
     // Un avis negatif est un avis qui a declenche une alerte.
     where.alerte = filtres.negatifs ? { isNot: null } : { is: null };
   }
+  if (filtres.publie !== undefined) {
+    // Un avis est publie quand le responsable a affiche son commentaire (publie_le renseigne).
+    where.publie_le = filtres.publie ? { not: null } : null;
+  }
   if (filtres.note_min !== undefined || filtres.note_max !== undefined) {
     where.note_globale = {
       ...(filtres.note_min !== undefined ? { gte: filtres.note_min } : {}),
@@ -139,6 +143,9 @@ export async function listerAvis(
         nps: true,
         commentaire: true,
         statut_traitement: true,
+        consentement_publication: true,
+        publie_le: true,
+        prenom_affiche: true,
         site: { select: { id: true, nom: true } },
         point_contact: { select: { id: true, nom: true, type: true } },
         alerte: { select: { niveau: true } },
@@ -184,6 +191,10 @@ export async function lireAvis(organisationId: string, perimetre: string[] | nul
       commentaire: true,
       statut_traitement: true,
       consentement: true,
+      consentement_publication: true,
+      publie_le: true,
+      prenom_affiche: true,
+      publie_par: { select: { id: true, nom: true } },
       contact_nom: true,
       contact_tel: true,
       contact_email: true,

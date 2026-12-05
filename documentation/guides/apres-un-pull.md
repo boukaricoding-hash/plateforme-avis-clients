@@ -100,3 +100,5 @@ Ce guide dit quoi lancer apres avoir recupere le code. Il est mis a jour chaque 
   - Pour proposer le catalogue sur un QR code, `catalogue_actif` doit etre vrai sur l'organisation (deja le cas pour le restaurant de demonstration apres le seed du jour 1).
   - Pas de nouvel ecran (la page Commandes arrive au jour 3). Le demarrage ne change pas : terminal 1 = `cd backend` puis `npm run dev` ; terminal 2 = `cd frontend\tableau-de-bord` puis `npm run dev`.
   - Avant de fusionner : `npx tsc --noEmit` puis `npm test` dans `backend` : tous les tests doivent passer, anciens et nouveaux.
+- Catalogue jour 2 (suite) : e-mail de nouvelle commande. Aucune migration, aucune dependance, aucune nouvelle variable : il utilise les reglages `SMTP_*` et `EMAIL_EXPEDITEUR` deja dans `backend/.env`.
+  - En local, avec Mailpit demarre, les messages se lisent sur http://localhost:8025.

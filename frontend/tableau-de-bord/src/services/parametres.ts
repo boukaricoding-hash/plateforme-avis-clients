@@ -16,7 +16,9 @@ export async function lireParametres(): Promise<ParametresOrganisation> {
 }
 
 // PATCH /organisation/parametres : seuls les champs envoyes changent (au moins un).
-// Erreur 400 si une valeur est hors limites.
+// Marche aussi pour les modules (catalogue_actif, avis_actif) et l'intervalle des rappels.
+// Erreur 400 si une valeur est hors limites (intervalle des rappels : 1 a 240 minutes).
+// Erreur 409 AUCUN_MODULE_ACTIF si la demande couperait le catalogue ET les avis (le QR n'aurait plus rien a proposer).
 export async function modifierParametres(
   corps: CorpsModificationParametres,
 ): Promise<ParametresOrganisation> {

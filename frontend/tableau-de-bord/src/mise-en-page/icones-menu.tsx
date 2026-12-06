@@ -78,6 +78,27 @@ export const IconeParametres = creerIconeContour(
   </>,
 )
 
+// Entrees du jour 3 du catalogue : catalogue (cube), commandes (sac) et avis publies (oeil)
+export const IconeCatalogue = creerIconeContour(
+  <>
+    <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+    <path d="m3 8 9 5 9-5M12 13v8" />
+  </>,
+)
+export const IconeCommandes = creerIconeContour(
+  <>
+    <path d="M6 2 3 6v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6Z" />
+    <path d="M3 6h18" />
+    <path d="M16 10a4 4 0 0 1-8 0" />
+  </>,
+)
+export const IconeAvisPublies = creerIconeContour(
+  <>
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </>,
+)
+
 // Entrees du groupe Administration DTS (ecrans E17 et E18, administrateur seulement)
 export const IconeOrganisations = creerIconeContour(
   <>

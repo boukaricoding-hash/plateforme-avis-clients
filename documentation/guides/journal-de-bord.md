@@ -741,3 +741,27 @@ Une entree par jour : ce qui a ete fait, les decisions prises, ce qui reste. Cel
 - Un e-mail refuse n'est pas renvoye automatiquement. Les rappels restent dans la cloche seulement.
 - Pas de lien vers la commande dans l'e-mail : la page Commandes arrive au jour 3.
 - En production, il faut un vrai service d'e-mails.
+
+## Catalogue jour 3 - samedi 5 et dimanche 6 decembre 2026 : ecrans du responsable (catalogue, commandes, avis publies, parametres)
+
+**Fait**
+- Branche `catalogue-jour-3-ecrans-responsable`. Aucune migration ce jour.
+- Backend (petites insertions) : parametres de l'organisation avec `catalogue_actif`, `avis_actif` et `intervalle_rappel_minutes` (1 a 240) ; couper les deux modules en meme temps est refuse (409 `AUCUN_MODULE_ACTIF`). Avis : filtre `publie`, et `consentement_publication`, `publie_le`, `prenom_affiche` dans la liste et la fiche (`publie_par` dans la fiche). Notifications : `commande_id` dans la reponse, avec le meme perimetre par site pour le Gestionnaire. E-mail de nouvelle commande : lien "Voir la commande" vers `/commandes/:id` (base `TABLEAU_DE_BORD_URL`).
+- Test `isolation-parametres.test.ts` : 9 nouveaux tests (valeurs de depart, modules, intervalle et ses limites 1 et 240, refus 409, valeurs hors limites 400, Gestionnaire 403, organisation B intacte).
+- Page `/catalogue` : categories (creer, modifier, cacher, supprimer), produits par categorie (activer, rupture, supprimer), formulaire de produit, images (envoi, monter, descendre, retirer) et apercu. Le Gestionnaire lit seulement.
+- Pages `/commandes` et `/commandes/:id` : liste actualisee toutes les 10 secondes (en pause si l'onglet est cache), filtres (statut, site, point de contact, periode), pastilles de statut, fiche (produits, prix en FCFA, point de contact, rappels, historique) et boutons de statut avec commentaire facultatif. Transitions : Nouvelle vers En preparation, Servie ou Annulee ; En preparation vers Servie ou Annulee ; Servie et Annulee ne changent plus (meme liste que le serveur). Responsable et Gestionnaire, dans leur perimetre.
+- Cloche : une notification de nouvelle commande ou de rappel ouvre la commande.
+- Avis : bloc "Affichage public" dans la fiche d'un avis, avec le bouton "Afficher publiquement" actif seulement si le client a consenti et ecrit un commentaire (retrait toujours possible, Responsable seul) ; page `/avis-publies`.
+- Parametres : sections "Modules" (avis, catalogue, ce que propose le QR code) et "Rappels des commandes", Responsable seul.
+- Menu : groupe "Commerce" (Catalogue, Commandes) et entree "Avis publies".
+- Textes francais et anglais avec les memes cles (catalogue 134, commandes 73, publication d'un avis 17, avis publies 17, modules 16, rappels 11).
+- `npx tsc -b` dans `frontend/tableau-de-bord` : sans erreur sur la branche, textes compris.
+
+**Reste a faire**
+- Entree du jour dans `apres-un-pull.md`.
+- `npx tsc --noEmit` puis `npm test` dans `backend` : pas encore confirmes au moment de cette entree.
+- Verifications du soir : creer un produit avec images depuis l'ecran et le retrouver par l'API publique ; commande par Thunder Client (elle apparait en moins de 10 secondes, le statut change, l'historique est juste) ; cloche (nouvelle commande et rappel ouvrent la bonne commande) ; avis sans consentement (bouton inactif) ; modules et intervalle enregistres ; secteur Commerce visible dans le back-office.
+- Cloture : pull request vers main, fusion, `git checkout main` puis `git pull`.
+
+**Limites**
+- Le secteur Commerce vient des donnees de depart du jour 1 : aucun ecran du back-office n'a ete modifie ce jour pour lui, a confirmer le soir.

@@ -2,10 +2,14 @@
 // day 14: screen E7, indicators and charts; home page redesign: shortcuts and card groups).
 // Texts in braces, like {minutes}, are replaced by the code.
 import { adminEn } from './admin'
+import { catalogueEn } from './catalogue'
+import { commandesEn } from './commandes'
 import { suiviDtsEn } from './suivi-dts'
 
 export const en = {
   admin: adminEn,
+  catalogue: catalogueEn,
+  commandes: commandesEn,
   suiviDts: suiviDtsEn,
   commun: {
     chargement: 'Loading…',
@@ -194,12 +198,16 @@ export const en = {
     deplier: 'Expand the menu',
     groupes: {
       retours: 'Customer feedback',
+      commerce: 'Commerce',
       organisation: 'Organization',
       systeme: 'System',
     },
     tableauDeBord: 'Dashboard',
     avis: 'Reviews',
+    avisPublies: 'Published reviews',
     questionnaires: 'Questionnaires',
+    catalogue: 'Catalogue',
+    commandes: 'Orders',
     qrCodes: 'QR codes',
     sites: 'Sites and tables',
     utilisateurs: 'Users',
@@ -255,6 +263,43 @@ export const en = {
       erreurTaille: 'The logo is too large: 1 MB at most.',
       erreurEnvoi: 'The logo could not be uploaded. Please try again.',
       erreurRetrait: 'The logo could not be removed. Please try again.',
+    },
+    // Section "Modules" : ce que propose le QR code (jour 3 du catalogue)
+    modules: {
+      titre: 'Modules',
+      description: 'Choose what the QR code of your organisation offers to your customers.',
+      avis: 'Customer reviews',
+      avisAide: 'Your customers answer your review questionnaire.',
+      catalogue: 'Catalogue and orders',
+      catalogueAide:
+        'Your customers browse your catalogue and place orders. Payment is made on the spot.',
+      qrDeux:
+        'When the QR code is scanned, the customer chooses between “Give my feedback” and “View the catalogue”.',
+      qrAvis: 'When the QR code is scanned, the review questionnaire opens directly.',
+      qrCatalogue: 'When the QR code is scanned, the catalogue opens directly.',
+      aucunModule: 'Keep at least one module on: otherwise the QR code would have nothing to offer.',
+      erreurAucunModule:
+        'The QR code must offer at least one module. Tick one and try again.',
+      erreur: 'Unable to save the modules. Please try again.',
+      enregistrer: 'Save the modules',
+      enregistrement: 'Saving…',
+      annuler: 'Cancel changes',
+      succes: 'Modules saved.',
+    },
+    // Section "Rappels des commandes" (jour 3 du catalogue)
+    rappels: {
+      titre: 'Order reminders',
+      description:
+        'When an order stays unanswered, you receive a reminder. Reminders continue while the order is New or Being prepared, and stop as soon as it is Served or Cancelled.',
+      intervalle: 'Delay between two reminders (in minutes)',
+      intervalleAide: 'A whole number between {min} and {max}. Default: 30 minutes.',
+      intervalleInvalide: 'Enter a whole number of minutes between {min} and {max}.',
+      resume: 'Current delay: {minutes} min between two reminders.',
+      enregistrer: 'Save the delay',
+      enregistrement: 'Saving…',
+      annuler: 'Cancel changes',
+      succes: 'Delay saved.',
+      erreur: 'Unable to save the delay. Please try again.',
     },
     alertes: {
       titre: 'Colour and alert thresholds',
@@ -941,6 +986,30 @@ export const en = {
   },
   // Screens E8 (reviews list) and E9 (review details), day 15
   avis: {
+    // Bloc "Affichage public" du detail d'un avis (jour 3 du catalogue)
+    publication: {
+      titre: 'Public display',
+      sansConsentement:
+        'The customer did not agree to have their comment shown publicly: you cannot display it.',
+      sansCommentaire: 'The customer did not write a comment: there is nothing to display.',
+      nonPublie:
+        'This comment is not shown on the public page. The customer agreed to its publication.',
+      publie: 'Shown publicly since {date}.',
+      publiePar: 'Shown publicly since {date} by {auteur}.',
+      apercuPrenom:
+        'The public will see the comment and the first name “{prenom}”, never the customer’s phone number or email.',
+      apercuSansPrenom:
+        'The public will see the comment without a first name, never the customer’s phone number or email.',
+      afficher: 'Show publicly',
+      retirer: 'Remove the comment',
+      enregistrement: 'Saving…',
+      afficheMaintenant: 'The comment is now shown publicly.',
+      retireMaintenant: 'The comment is no longer shown publicly.',
+      erreurDroits: 'You are not allowed to change the public display of reviews.',
+      erreurConsentement: 'The customer did not agree to the publication of their comment.',
+      erreurCommentaire: 'This review has no comment to display.',
+      erreur: 'Unable to change the public display. Please try again.',
+    },
     statuts: {
       NOUVEAU: 'New',
       EN_COURS: 'In progress',
@@ -1104,6 +1173,32 @@ export const en = {
         par: 'By {auteur}',
         statutVers: '{ancien} → {nouveau}',
       },
+    },
+  },
+
+  // Ecran des avis publies (jour 3 du catalogue)
+  avisPublies: {
+    page: {
+      titre: 'Published reviews',
+      sousTitre:
+        'The comments you chose to show on the public page of your QR code. Each customer agreed to their publication.',
+      actualiser: 'Refresh',
+    },
+    liste: {
+      resultats: 'Published reviews: {total}',
+      vide: 'No comment is shown publicly yet. Open a review to display it.',
+      anonyme: 'Anonymous',
+      sansCommentaire: 'No comment',
+      publieLe: 'Shown on {date}',
+      voirFiche: 'View the review',
+      erreurDroits: 'You are not allowed to view published reviews.',
+      erreur: 'Unable to load the published reviews. Please try again.',
+      pageTropGrande: 'This page no longer exists: the list has become shorter.',
+      derniere: 'Go to the last page',
+      pagination: 'Published reviews pagination',
+      pagePrecedente: 'Previous page',
+      pageSuivante: 'Next page',
+      pageSur: 'Page {page} of {pages}',
     },
   },
 

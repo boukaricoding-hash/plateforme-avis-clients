@@ -10,6 +10,7 @@ import { prisma } from "../../src/configuration/base-de-donnees";
 
 // Isolation entre organisations pour les routes du jour 16 :
 // - parametres de l'organisation (GET et PATCH /organisation/parametres),
+//   dont, depuis le jour 25, les modules actifs et l'intervalle de rappel des commandes,
 // - preferences de notification (GET et PATCH /notifications/preferences),
 // - logo (POST et DELETE /organisation/logo, fichiers servis sur /api/v1/logos).
 // L'organisation A essaie de lire ou de modifier ce qui appartient a B : tout doit etre refuse.
@@ -298,6 +299,125 @@ describe("isolation parametres : parametres de l'organisation", () => {
     });
     expect(pourA).toBeGreaterThanOrEqual(2);
     expect(pourB).toBe(0);
+  });
+});
+
+async function lireModulesEnBase(id: string) {
+  return prisma.organisation.findUniqueOrThrow({
+    where: { id },
+    select: { catalogue_actif: true, avis_actif: true, intervalle_rappel_minutes: true },
+  });
+}
+
+describe("isolation parametres : modules actifs et rappels des commandes", () => {
+  it("A lit ses modules et son intervalle de rappel (valeurs de depart)", async () => {
+    const reponse = await orgA.agentResponsable.get("/api/v1/organisation/parametres").expect(200);
+    expect(reponse.body.parametres).toMatchObject({
+      catalogue_actif: false,
+      avis_actif: true,
+      intervalle_rappel_minutes: 30,
+    });
+  });
+
+  it("A active son catalogue et change son intervalle (200) : B ne change pas", async () => {
+    const reponse = await orgA.agentResponsable
+      .patch("/api/v1/organisation/parametres")
+      .send({ catalogue_actif: true, intervalle_rappel_minutes: 45 })
+      .expect(200);
+    expect(reponse.body.parametres).toMatchObject({
+      catalogue_actif: true,
+      avis_actif: true,
+      intervalle_rappel_minutes: 45,
+    });
+    expect(await lireModulesEnBase(orgA.organisationId)).toEqual({
+      catalogue_actif: true,
+      avis_actif: true,
+      intervalle_rappel_minutes: 45,
+    });
+    expect(await lireModulesEnBase(orgB.organisationId)).toEqual({
+      catalogue_actif: false,
+      avis_actif: true,
+      intervalle_rappel_minutes: 30,
+    });
+  });
+
+  it("A coupe un seul module (200) : l'autre reste actif", async () => {
+    const reponse = await orgA.agentResponsable
+      .patch("/api/v1/organisation/parametres")
+      .send({ avis_actif: false })
+      .expect(200);
+    expect(reponse.body.parametres).toMatchObject({ catalogue_actif: true, avis_actif: false });
+  });
+
+  it("couper les deux modules est refuse (409), rien n'est modifie", async () => {
+    const avant = await lireModulesEnBase(orgA.organisationId);
+
+    // Le catalogue est le dernier module actif : le couper seul laisserait le QR code vide.
+    const seul = await orgA.agentResponsable
+      .patch("/api/v1/organisation/parametres")
+      .send({ catalogue_actif: false })
+      .expect(409);
+    expect(seul.body.code).toBe("AUCUN_MODULE_ACTIF");
+
+    // Meme refus quand les deux sont coupes dans la meme demande.
+    const deux = await orgA.agentResponsable
+      .patch("/api/v1/organisation/parametres")
+      .send({ catalogue_actif: false, avis_actif: false })
+      .expect(409);
+    expect(deux.body.code).toBe("AUCUN_MODULE_ACTIF");
+
+    expect(await lireModulesEnBase(orgA.organisationId)).toEqual(avant);
+  });
+
+  it("A reactive ses avis (200) : les deux modules peuvent etre actifs ensemble", async () => {
+    const reponse = await orgA.agentResponsable
+      .patch("/api/v1/organisation/parametres")
+      .send({ avis_actif: true })
+      .expect(200);
+    expect(reponse.body.parametres).toMatchObject({ catalogue_actif: true, avis_actif: true });
+  });
+
+  it("les limites de l'intervalle (1 et 240 minutes) sont acceptees", async () => {
+    for (const minutes of [1, 240]) {
+      const reponse = await orgA.agentResponsable
+        .patch("/api/v1/organisation/parametres")
+        .send({ intervalle_rappel_minutes: minutes })
+        .expect(200);
+      expect(reponse.body.parametres.intervalle_rappel_minutes).toBe(minutes);
+    }
+  });
+
+  it("les valeurs hors limites sont refusees (400) et rien n'est modifie", async () => {
+    const avant = await lireModulesEnBase(orgA.organisationId);
+    const refusees = [
+      { intervalle_rappel_minutes: 0 },
+      { intervalle_rappel_minutes: 241 },
+      { intervalle_rappel_minutes: 1.5 },
+      { intervalle_rappel_minutes: "30" },
+      { catalogue_actif: "oui" },
+      { avis_actif: 1 },
+    ];
+    for (const corps of refusees) {
+      await orgA.agentResponsable.patch("/api/v1/organisation/parametres").send(corps).expect(400);
+    }
+    expect(await lireModulesEnBase(orgA.organisationId)).toEqual(avant);
+  });
+
+  it("un Gestionnaire ne peut changer ni les modules ni l'intervalle (403)", async () => {
+    const avant = await lireModulesEnBase(orgA.organisationId);
+    await orgA.agentGestionnaire
+      .patch("/api/v1/organisation/parametres")
+      .send({ catalogue_actif: false, intervalle_rappel_minutes: 5 })
+      .expect(403);
+    expect(await lireModulesEnBase(orgA.organisationId)).toEqual(avant);
+  });
+
+  it("B est reste intact apres toutes les modifications de A", async () => {
+    expect(await lireModulesEnBase(orgB.organisationId)).toEqual({
+      catalogue_actif: false,
+      avis_actif: true,
+      intervalle_rappel_minutes: 30,
+    });
   });
 });
 

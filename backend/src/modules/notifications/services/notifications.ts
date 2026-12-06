@@ -9,6 +9,7 @@ import type {
 const SELECTION_NOTIFICATION = {
   id: true,
   avis_id: true,
+  commande_id: true,
   type: true,
   titre: true,
   message: true,
@@ -25,12 +26,20 @@ export type NotificationPubliee = Prisma.NotificationGetPayload<{ select: typeof
 // perimetre : null = toute l'organisation (Responsable), sinon la liste des sites du Gestionnaire.
 // Une notification liee a un avis n'est visible que si le site de l'avis est dans le perimetre :
 // un site retire a un Gestionnaire fait disparaitre ses anciennes notifications (nom du site,
-// extrait du commentaire). Une notification sans avis reste toujours visible.
+// extrait du commentaire). Meme regle pour une notification liee a une commande : le site
+// de la commande doit etre dans le perimetre. Une notification sans avis ni commande reste
+// toujours visible.
 function conditionPerimetre(perimetre: string[] | null): Prisma.NotificationWhereInput {
   if (perimetre === null) {
     return {};
   }
-  return { OR: [{ avis_id: null }, { avis: { site_id: { in: perimetre } } }] };
+  return {
+    OR: [
+      { avis_id: null, commande_id: null },
+      { avis: { site_id: { in: perimetre } } },
+      { commande: { site_id: { in: perimetre } } },
+    ],
+  };
 }
 
 // ------------------------------------------------------------

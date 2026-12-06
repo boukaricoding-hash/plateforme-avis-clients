@@ -11,6 +11,7 @@ import {
   CLASSES_PASTILLE_PRIORITAIRE,
   niveauDeLaNoteAvis,
 } from '../utilitaires/statuts-avis'
+import { BoutonPublicationAvis } from './bouton-publication-avis'
 import { HistoriqueAvis } from './historique-avis'
 import { IconeDocument, IconeScore, IconeTable, IconeUtilisateur } from './icones-avis'
 import { PanneauSuivi } from './panneau-suivi'
@@ -21,7 +22,7 @@ import { ReponsesAvis } from './reponses-avis'
 // Il remplace la page de fiche (E9). Il charge lui-meme la fiche (hook utiliserFicheAvis) et
 // assemble les pieces : titre et statut, resume (note, NPS, table), puis deux colonnes.
 // - Colonne de gauche : commentaire, reponses, details, coordonnees du client.
-// - Colonne de droite : traitement de l'avis (statut et note), historique.
+// - Colonne de droite : traitement de l'avis (statut et note), affichage public, historique.
 // Les coordonnees du client ne sont affichees que s'il a donne son consentement (l'API renvoie
 // contact = null sinon).
 // Le style vient de styles/avis.css (classes avis-detail, avis-resume, avis-detail-grille...).
@@ -314,6 +315,7 @@ function ContenuDetailAvis({ id, onStatutChange }: PropsContenu) {
             noteEnCours={noteEnCours}
             erreurNote={erreurNote}
           />
+          <BoutonPublicationAvis avis={fiche} />
           <HistoriqueAvis suivis={fiche.suivis} />
         </div>
       </div>

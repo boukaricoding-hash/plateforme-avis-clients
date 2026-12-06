@@ -2,14 +2,16 @@ import { Navigate } from 'react-router'
 import { SectionAccordSupport } from '../../composants-parametres/accord-support'
 import { SectionAlertes } from '../../composants-parametres/section-alertes'
 import { SectionLogo } from '../../composants-parametres/section-logo'
+import { SectionModules } from '../../composants-parametres/section-modules'
 import { SectionNotifications } from '../../composants-parametres/section-notifications'
+import { SectionRappels } from '../../composants-parametres/section-rappels'
 import { utiliserLangue } from '../../hooks/utiliser-langue'
 import { utiliserParametres } from '../../hooks/utiliser-parametres'
 import type { ErreurService } from '../../services/api'
 
 // Ecran E14 : parametres de l'organisation (jour 16).
 // - Le Responsable voit tout : logo, couleur et seuils d'alerte, accord de support DTS,
-//   preference d'alerte.
+//   preference d'alerte, modules actifs (avis, catalogue) et rappels des commandes.
 // - Le Gestionnaire voit seulement sa preference d'alerte.
 // - L'administrateur DTS n'a pas d'organisation : il est renvoye a l'accueil.
 // La page n'appelle pas l'API : tout vient de utiliserParametres. Chaque bloc a son propre
@@ -90,6 +92,8 @@ export function PageParametres() {
         <>
           <SectionLogo parametres={parametres} etat={logo} />
           <SectionAlertes parametres={parametres} etat={alertes} />
+          <SectionModules parametres={parametres} etat={alertes} />
+          <SectionRappels parametres={parametres} etat={alertes} />
         </>
       )}
 

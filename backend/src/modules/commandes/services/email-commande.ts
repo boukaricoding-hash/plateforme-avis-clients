@@ -26,6 +26,8 @@ export type DonneesEmailCommande = {
   remarque: string | null;
   lignes: { nom_produit: string; quantite: number; prix_unitaire: number }[];
   total: number;
+  // Adresse de la commande dans le tableau de bord.
+  lien: string;
 };
 
 // Textes de l'e-mail dans chaque langue (les textes affiches gardent leurs accents).
@@ -42,6 +44,7 @@ const TEXTES = {
     produits: "Produits :",
     total: "Total : ",
     pied: "Le paiement se fait sur place.",
+    lien: "Voir la commande",
   },
   en: {
     sujet: "New order no. ",
@@ -55,8 +58,15 @@ const TEXTES = {
     produits: "Products:",
     total: "Total: ",
     pied: "Payment is made on site.",
+    lien: "View the order",
   },
 } satisfies Record<LangueEmail, Record<string, string>>;
+
+// Adresse de la commande dans le tableau de bord (meme base que les e-mails d'alerte d'avis).
+export function construireLienCommande(commandeId: string): string {
+  const base = (process.env["TABLEAU_DE_BORD_URL"] ?? "http://localhost:5174").replace(/\/+$/, "");
+  return base + "/commandes/" + encodeURIComponent(commandeId);
+}
 
 // 4500 devient "4 500 FCFA".
 function formaterMontant(montant: number): string {
@@ -104,6 +114,8 @@ export function construireEmailCommande(donnees: DonneesEmailCommande): ContenuE
     "",
     t.total + total,
     "",
+    t.lien + " : " + donnees.lien,
+    "",
     t.pied,
   ].join("\n");
 
@@ -121,6 +133,7 @@ export function construireEmailCommande(donnees: DonneesEmailCommande): ContenuE
     ...produits.map((produit) => "<li>" + echapperHtml(produit) + "</li>"),
     "</ul>",
     "<p><strong>" + t.total + total + "</strong></p>",
+    '<p><a href="' + echapperHtml(donnees.lien) + '">' + t.lien + "</a></p>",
     "<p><small>" + t.pied + "</small></p>",
   ].join("\n");
 
@@ -188,6 +201,7 @@ export async function envoyerEmailsNouvelleCommande(commandeId: string): Promise
       remarque: commande.remarque,
       lignes: commande.lignes,
       total: commande.total,
+      lien: construireLienCommande(commande.id),
     });
     const accepte = await envoyerEmail({ a: notification.utilisateur.email, ...contenu });
 

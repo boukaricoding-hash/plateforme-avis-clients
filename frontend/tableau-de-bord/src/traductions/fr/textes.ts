@@ -2,10 +2,14 @@
 // jour 14 : ecran E7, indicateurs et graphiques ; refonte de l'accueil : raccourcis et groupes de cartes).
 // Les textes entre accolades, comme {minutes}, sont remplaces par le code.
 import { adminFr } from './admin'
+import { catalogueFr } from './catalogue'
+import { commandesFr } from './commandes'
 import { suiviDtsFr } from './suivi-dts'
 
 export const fr = {
   admin: adminFr,
+  catalogue: catalogueFr,
+  commandes: commandesFr,
   suiviDts: suiviDtsFr,
   commun: {
     chargement: 'Chargement…',
@@ -195,12 +199,16 @@ export const fr = {
     deplier: 'Déplier le menu',
     groupes: {
       retours: 'Retours clients',
+      commerce: 'Commerce',
       organisation: 'Organisation',
       systeme: 'Système',
     },
     tableauDeBord: 'Tableau de bord',
     avis: 'Avis',
+    avisPublies: 'Avis publiés',
     questionnaires: 'Questionnaires',
+    catalogue: 'Catalogue',
+    commandes: 'Commandes',
     qrCodes: 'QR codes',
     sites: 'Sites et tables',
     utilisateurs: 'Utilisateurs',
@@ -256,6 +264,43 @@ export const fr = {
       erreurTaille: 'Le logo est trop volumineux : 1 Mo au maximum.',
       erreurEnvoi: 'Le logo n’a pas pu être envoyé. Merci de réessayer.',
       erreurRetrait: 'Le logo n’a pas pu être retiré. Merci de réessayer.',
+    },
+    // Section "Modules" : ce que propose le QR code (jour 3 du catalogue)
+    modules: {
+      titre: 'Modules',
+      description: 'Choisissez ce que le QR code de votre organisation propose à vos clients.',
+      avis: 'Avis clients',
+      avisAide: 'Vos clients répondent à votre questionnaire d’avis.',
+      catalogue: 'Catalogue et commandes',
+      catalogueAide:
+        'Vos clients parcourent votre catalogue et passent commande. Le paiement se fait sur place.',
+      qrDeux:
+        'Au scan du QR code, le client choisit entre « Donner mon avis » et « Voir le catalogue ».',
+      qrAvis: 'Au scan du QR code, le questionnaire d’avis s’ouvre directement.',
+      qrCatalogue: 'Au scan du QR code, le catalogue s’ouvre directement.',
+      aucunModule: 'Gardez au moins un module activé : sinon le QR code n’aurait rien à proposer.',
+      erreurAucunModule:
+        'Le QR code doit proposer au moins un module. Cochez-en un puis recommencez.',
+      erreur: 'Impossible d’enregistrer les modules. Merci de réessayer.',
+      enregistrer: 'Enregistrer les modules',
+      enregistrement: 'Enregistrement…',
+      annuler: 'Annuler les modifications',
+      succes: 'Modules enregistrés.',
+    },
+    // Section "Rappels des commandes" (jour 3 du catalogue)
+    rappels: {
+      titre: 'Rappels des commandes',
+      description:
+        'Quand une commande reste sans réponse, vous recevez un rappel. Les rappels continuent tant que la commande est Nouvelle ou En préparation, et s’arrêtent dès qu’elle est Servie ou Annulée.',
+      intervalle: 'Délai entre deux rappels (en minutes)',
+      intervalleAide: 'Un nombre entier entre {min} et {max}. Par défaut : 30 minutes.',
+      intervalleInvalide: 'Entrez un nombre entier de minutes entre {min} et {max}.',
+      resume: 'Délai actuel : {minutes} min entre deux rappels.',
+      enregistrer: 'Enregistrer le délai',
+      enregistrement: 'Enregistrement…',
+      annuler: 'Annuler les modifications',
+      succes: 'Délai enregistré.',
+      erreur: 'Impossible d’enregistrer le délai. Merci de réessayer.',
     },
     alertes: {
       titre: 'Couleur et seuils d’alerte',
@@ -961,6 +1006,30 @@ export const fr = {
   },
   // Ecrans E8 (liste des avis) et E9 (fiche d'un avis), jour 15
   avis: {
+    // Bloc "Affichage public" du detail d'un avis (jour 3 du catalogue)
+    publication: {
+      titre: 'Affichage public',
+      sansConsentement:
+        'Le client n’a pas accepté que son commentaire soit affiché publiquement : vous ne pouvez pas l’afficher.',
+      sansCommentaire: 'Le client n’a pas écrit de commentaire : il n’y a rien à afficher.',
+      nonPublie:
+        'Ce commentaire n’est pas affiché sur la page publique. Le client a accepté sa publication.',
+      publie: 'Affiché publiquement depuis le {date}.',
+      publiePar: 'Affiché publiquement depuis le {date} par {auteur}.',
+      apercuPrenom:
+        'Le public verra le commentaire et le prénom « {prenom} », jamais le téléphone ni l’e-mail du client.',
+      apercuSansPrenom:
+        'Le public verra le commentaire sans prénom, jamais le téléphone ni l’e-mail du client.',
+      afficher: 'Afficher publiquement',
+      retirer: 'Retirer le commentaire',
+      enregistrement: 'Enregistrement en cours…',
+      afficheMaintenant: 'Le commentaire est maintenant affiché publiquement.',
+      retireMaintenant: 'Le commentaire n’est plus affiché publiquement.',
+      erreurDroits: 'Vous n’avez pas le droit de changer l’affichage public des avis.',
+      erreurConsentement: 'Le client n’a pas accepté la publication de son commentaire.',
+      erreurCommentaire: 'Cet avis n’a pas de commentaire à afficher.',
+      erreur: 'Impossible de changer l’affichage public. Merci de réessayer.',
+    },
     statuts: {
       NOUVEAU: 'Nouveau',
       EN_COURS: 'En cours',
@@ -1131,6 +1200,32 @@ export const fr = {
   // Seuls les textes encore utilises par l'ecran sont gardes : le robot et ce qu'il dit,
   // les quatre indications, la barre de recherche et les messages d'erreur du fichier.
   // Les textes entre accolades, comme {nombre}, sont remplaces par le code.
+  // Ecran des avis publies (jour 3 du catalogue)
+  avisPublies: {
+    page: {
+      titre: 'Avis publiés',
+      sousTitre:
+        'Les commentaires que vous avez choisi d’afficher sur la page publique de votre QR code. Chaque client a accepté leur publication.',
+      actualiser: 'Actualiser',
+    },
+    liste: {
+      resultats: 'Avis publiés : {total}',
+      vide: 'Aucun commentaire n’est affiché publiquement pour le moment. Ouvrez la fiche d’un avis pour l’afficher.',
+      anonyme: 'Anonyme',
+      sansCommentaire: 'Sans commentaire',
+      publieLe: 'Affiché le {date}',
+      voirFiche: 'Voir la fiche',
+      erreurDroits: 'Vous n’avez pas le droit de consulter les avis publiés.',
+      erreur: 'Impossible de charger les avis publiés. Merci de réessayer.',
+      pageTropGrande: 'Cette page n’existe plus : la liste est devenue plus courte.',
+      derniere: 'Aller à la dernière page',
+      pagination: 'Pagination des avis publiés',
+      pagePrecedente: 'Page précédente',
+      pageSuivante: 'Page suivante',
+      pageSur: 'Page {page} sur {pages}',
+    },
+  },
+
   exports: {
     robot: {
       // Une phrase courte par humeur, lue aussi par les lecteurs d'ecran

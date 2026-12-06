@@ -8,6 +8,9 @@ import { PageVueGlobale } from './pages/administration/journal-audit-vue-globale
 import { PageModelesSectoriels } from './pages/administration/modeles-sectoriels/page-modeles-sectoriels'
 import { PageOrganisations } from './pages/administration/organisations/page-organisations'
 import { PageSupportOrganisation } from './pages/administration/support/page-support-organisation'
+import { PageAvisPublies } from './pages/avis-publies/page-avis-publies'
+import { PageCatalogue } from './pages/catalogue/page-catalogue'
+import { PageCommandes } from './pages/commandes/page-commandes'
 import { PageConnexion } from './pages/connexion/page-connexion'
 import { PageAccepterInvitation } from './pages/invitation/page-accepter-invitation'
 import { PageMotDePasseOublie } from './pages/connexion/page-mot-de-passe-oublie'
@@ -64,6 +67,10 @@ export default function App() {
           <Route index element={<AccueilSelonRole />} />
           <Route path="avis" element={<PageListeAvis />} />
           <Route path="avis/:id" element={<PageListeAvis />} />
+          <Route path="avis-publies" element={<PageAvisPublies />} />
+          <Route path="catalogue" element={<PageCatalogue />} />
+          <Route path="commandes" element={<PageCommandes />} />
+          <Route path="commandes/:id" element={<PageCommandes />} />
           <Route path="parametres" element={<PageParametres />} />
           <Route path="sites" element={<PageSites />} />
           <Route path="qr-codes" element={<PageQrCodes />} />

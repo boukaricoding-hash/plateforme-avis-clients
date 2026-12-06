@@ -1,0 +1,100 @@
+// Textes en anglais de l'ecran des commandes (jour 3 du catalogue) : liste, filtres, fiche d'une
+// commande, historique et boutons de statut. Ils sont enregistres sous la cle commandes dans
+// en/textes.ts.
+// Les cles sont exactement les memes que dans fr/commandes.ts.
+// statuts et actions sont lus avec une cle assemblee par le code (utilitaires/statuts-commandes.ts) :
+// commandes.statuts.<STATUT> et commandes.actions.<STATUT>.
+// Les textes entre accolades, comme {numero}, sont remplaces par le code.
+export const commandesEn = {
+  page: {
+    titre: 'Orders',
+    sousTitre:
+      'The orders placed by your customers from the catalogue. Payment is made on the spot: you change the status as the order is handled.',
+    actualisation: 'The list refreshes by itself every 10 seconds.',
+    actualiser: 'Refresh',
+    retour: 'Back to orders',
+    introuvable: 'This order does not exist or is no longer accessible.',
+    erreur: 'Unable to load the order. Please try again.',
+  },
+  statuts: {
+    NOUVELLE: 'New',
+    EN_PREPARATION: 'Being prepared',
+    SERVIE: 'Served',
+    ANNULEE: 'Cancelled',
+  },
+  actions: {
+    EN_PREPARATION: 'Start preparing',
+    SERVIE: 'Mark as served',
+    ANNULEE: 'Cancel the order',
+  },
+  filtres: {
+    titre: 'Filter orders',
+    statut: 'Status',
+    tousLesStatuts: 'All statuses',
+  },
+  liste: {
+    resultats: 'Number of orders: {total}',
+    numero: 'Order no. {numero}',
+    clientAnonyme: 'Anonymous customer',
+    sansPoint: 'No contact point',
+    articleUn: '1 item',
+    articlesPlusieurs: '{nombre} items',
+    rappelUn: '1 reminder sent',
+    rappelsPlusieurs: '{nombre} reminders sent',
+    vide: 'No orders yet. Your customers’ orders will appear here.',
+    videFiltres: 'No orders match these filters.',
+    avertissement: 'The list could not be refreshed.',
+    erreur: 'Unable to load the orders. Please try again.',
+    erreurDroits: 'You are not allowed to view orders.',
+    pagination: 'Orders pagination',
+    pagePrecedente: 'Previous page',
+    pageSuivante: 'Next page',
+    pageSur: 'Page {page} of {pages}',
+  },
+  fiche: {
+    titre: 'Order no. {numero}',
+    client: 'Customer',
+    clientAnonyme: 'Anonymous customer',
+    telephone: 'Phone',
+    telephoneAbsent: 'Not provided',
+    pointContact: 'Contact point',
+    sansPoint: 'None',
+    site: 'Site',
+    passeeLe: 'Placed on',
+    modifieeLe: 'Last modified',
+    rappels: 'Reminders',
+    rappelsEnvoyes: 'Sent: {nombre}',
+    rappelsEnvoyesDernier: 'Sent: {nombre} (last on {date})',
+    aucunRappel: 'No reminder sent yet.',
+    remarque: 'Customer’s note',
+    titreProduits: 'Products ordered',
+    quantitePrix: '{quantite} × {prix}',
+    total: 'Total',
+  },
+  historique: {
+    titre: 'History',
+    aucun: 'No events yet.',
+    creation: 'Order placed',
+    changementStatut: 'Status change',
+    note: 'Note',
+    client: 'the customer',
+    par: 'by {auteur}',
+  },
+  boutons: {
+    titre: 'Change the status',
+    groupe: 'Possible statuses',
+    termine: 'This order is finished: its status can no longer change.',
+    commentaire: 'Comment (optional)',
+    placeholder: 'Add a detail for the history',
+    aide: '{max} characters maximum. The comment is kept in the history.',
+    commentaireTropLong: 'The comment cannot exceed {max} characters.',
+    enregistrement: 'Saving the status…',
+    statutModifie: 'Status updated.',
+    erreurDroits: 'You are not allowed to change the status of orders.',
+    erreurInchange: 'This order already has this status. Refresh the page.',
+    erreurInterdit: 'This status change is not allowed for this order.',
+    erreurConflit:
+      'The status of this order has just been changed. Refresh the page and try again.',
+    erreur: 'Unable to change the status. Please try again.',
+  },
+}

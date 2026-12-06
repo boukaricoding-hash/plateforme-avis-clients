@@ -95,6 +95,19 @@ export function FormulaireProduit({
   // Vrai si le dernier enregistrement a cree le produit (le message dit alors d'ajouter les photos).
   const [creeIci, setCreeIci] = useState(false)
 
+  // Une image envoyee, deplacee ou retiree : on recharge la liste tout de suite, pour que la carte
+  // du produit montre sa photo sans attendre la fermeture du formulaire.
+  const refSurEnregistre = useRef(surEnregistre)
+  useEffect(() => {
+    refSurEnregistre.current = surEnregistre
+  })
+  const succesImages = formulaire.images.succes
+  useEffect(() => {
+    if (succesImages !== null) {
+      refSurEnregistre.current()
+    }
+  }, [succesImages])
+
   // Le formulaire s'ouvre avec le curseur dans le nom.
   useEffect(() => {
     refNom.current?.focus()

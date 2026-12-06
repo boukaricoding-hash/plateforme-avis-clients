@@ -9,7 +9,7 @@ import { formaterDateHeure } from '../utilitaires/periodes'
 // - un compteur de non lues sur la cloche ;
 // - un panneau avec la liste (la plus recente d'abord) ;
 // - un bouton pour marquer une notification comme lue ;
-// - un clic sur une notification la marque comme lue et ouvre l'avis concerne.
+// - un clic sur une notification la marque comme lue et ouvre l'avis ou la commande concernee.
 // Le panneau se ferme avec la touche Echap, par un clic a l'exterieur ou apres l'ouverture d'un avis.
 // A afficher seulement pour un Responsable ou un Gestionnaire (voir le hook).
 
@@ -64,7 +64,7 @@ export function ClocheNotifications() {
   }, [ouvert])
 
   // Un clic sur une notification : elle est marquee comme lue (sans attendre la reponse),
-  // puis l'avis s'ouvre si elle en a un.
+  // puis l'avis ou la commande s'ouvre si elle en a un (une nouvelle commande et un rappel ouvrent la commande).
   function ouvrirNotification(notification: NotificationRecue): void {
     if (notification.lue_le === null) {
       void marquerLue(notification.id)
@@ -72,6 +72,9 @@ export function ClocheNotifications() {
     if (notification.avis_id !== null) {
       setOuvert(false)
       void navigate(`/avis/${notification.avis_id}`)
+    } else if (notification.commande_id !== null) {
+      setOuvert(false)
+      void navigate(`/commandes/${notification.commande_id}`)
     }
   }
 

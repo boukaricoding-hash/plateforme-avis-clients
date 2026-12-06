@@ -5,8 +5,11 @@ import { utiliserLangue } from '../hooks/utiliser-langue'
 import { utiliserUtilisateur } from '../hooks/utiliser-utilisateur'
 import {
   IconeAvis,
+  IconeAvisPublies,
   IconeBasculerMenu,
+  IconeCatalogue,
   IconeChevron,
+  IconeCommandes,
   IconeDeconnexion,
   IconeExports,
   IconeJournalAudit,
@@ -50,8 +53,17 @@ const GROUPES: Groupe[] = [
     titre: 'menu.groupes.retours',
     entrees: [
       { chemin: '/avis', cle: 'menu.avis', icone: IconeAvis },
+      { chemin: '/avis-publies', cle: 'menu.avisPublies', icone: IconeAvisPublies },
       { chemin: '/questionnaires', cle: 'menu.questionnaires', icone: IconeQuestionnaires },
       { chemin: '/qr-codes', cle: 'menu.qrCodes', icone: IconeQrCodes },
+    ],
+  },
+  {
+    cle: 'commerce',
+    titre: 'menu.groupes.commerce',
+    entrees: [
+      { chemin: '/catalogue', cle: 'menu.catalogue', icone: IconeCatalogue },
+      { chemin: '/commandes', cle: 'menu.commandes', icone: IconeCommandes },
     ],
   },
   {

@@ -133,6 +133,8 @@ export const fr = {
     responsabiliteTitre: 'Responsabilité',
     responsabiliteTexte:
       '{nom} s’efforce de fournir des informations exactes et à jour, mais ne peut garantir que le site soit exempt d’erreurs ou accessible sans interruption. Les avis recueillis par la plateforme sont rédigés par les clients des organisations qui l’utilisent ; {nom} n’en est pas l’auteur.',
+    responsabiliteCommerceTexte:
+      'Les catalogues, produits, prix et descriptions affichés sur la page d’une organisation sont fournis par cette organisation, qui est seule responsable de leur exactitude, de la vente et du service. {nom} n’est pas le vendeur et n’intervient pas dans le paiement, qui se fait directement sur place auprès de l’organisation.',
     donneesTitre: 'Données personnelles',
     donneesTexte: 'Les informations enregistrées par la plateforme et vos droits sont décrits dans notre',
     donneesLien: 'politique de confidentialité',
@@ -157,6 +159,13 @@ export const fr = {
       'Le nom, le téléphone et l’adresse e-mail d’une personne qui donne son avis ne sont enregistrés que si elle choisit de les indiquer et donne son accord.',
     avisContactTexte:
       'Pour limiter les avis en double, une empreinte chiffrée de l’appareil et du réseau est gardée avec l’avis. L’adresse IP n’est jamais gardée en clair, et cette empreinte est effacée après 7 jours.',
+    avisPublicationTexte:
+      'Un commentaire ne peut être affiché publiquement que si la personne a coché la case prévue à cet effet. Dans ce cas, seul le prénom qu’elle a indiqué est affiché avec le commentaire, jamais son téléphone ni son adresse e-mail. L’organisation choisit chaque commentaire à publier et peut le retirer à tout moment. La note moyenne et le nombre d’avis affichés sont calculés sur tous les avis.',
+    commandesTitre: 'Commandes',
+    commandesTexte:
+      'Lorsqu’un client passe une commande depuis le catalogue d’une organisation, la plateforme enregistre les produits et les quantités, le point de contact (table, comptoir ou stand), la date et le statut de la commande. Le nom ou numéro de table, le numéro de téléphone et la remarque sont facultatifs : ils ne sont enregistrés que s’ils sont indiqués et servent seulement à retrouver et préparer la commande. Ils sont visibles de l’organisation concernée.',
+    commandesPaiementTexte:
+      'La plateforme ne traite aucun paiement et ne demande aucune information bancaire : le règlement se fait directement sur place auprès de l’organisation.',
     cookiesTitre: 'Cookies et stockage sur l’appareil',
     cookiesIntro:
       'La plateforme n’utilise ni cookie publicitaire ni outil de suivi. Elle garde seulement :',

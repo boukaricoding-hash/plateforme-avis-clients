@@ -86,6 +86,7 @@ DOSSIER_SAUVEGARDES="$TMP/sauvegardes" silencieux "$TMP/sauvegarde.log" bash "$D
   || echec "La sauvegarde a échoué."
 FICHIER_BASE="$(ls -1 "$TMP"/sauvegardes/base-*.dump | head -n 1)"
 FICHIER_LOGOS="$(ls -1 "$TMP"/sauvegardes/logos-*.tar.gz 2>/dev/null | head -n 1 || true)"
+FICHIER_IMAGES="$(ls -1 "$TMP"/sauvegardes/images-produits-*.tar.gz 2>/dev/null | head -n 1 || true)"
 
 # Si la base a change pendant la sauvegarde, la comparaison ne prouverait rien
 sql "$BASE_PLATEFORME" "$REQUETE_EMPREINTES" > "$TMP/avant2.txt" || echec "Le second relevé a échoué."
@@ -137,6 +138,20 @@ if [[ -n "$FICHIER_LOGOS" ]]; then
   fi
 else
   echo "  ⚠ logos non vérifiés (le conteneur application ne tourne pas)"
+fi
+
+# Images des produits : meme principe que les logos
+if [[ -n "$FICHIER_IMAGES" ]]; then
+  NB_IMAGES_ARCHIVE="$(tar -tzf "$FICHIER_IMAGES" | grep -vc '/$' || true)"
+  NB_IMAGES_VOLUME="$(docker compose exec -T application sh -c 'find /app/televersements/produits -type f | wc -l' | tr -d ' \r')"
+  if [[ "$NB_IMAGES_ARCHIVE" == "$NB_IMAGES_VOLUME" ]]; then
+    echo "  ✓ images des produits : $NB_IMAGES_ARCHIVE fichier(s) dans l'archive, autant que dans le volume"
+  else
+    NB_ERREURS=$((NB_ERREURS + 1))
+    echo "  ✗ images des produits : $NB_IMAGES_ARCHIVE fichier(s) dans l'archive, $NB_IMAGES_VOLUME dans le volume"
+  fi
+else
+  echo "  ⚠ images des produits non vérifiées (le conteneur application ne tourne pas)"
 fi
 
 echo

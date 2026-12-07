@@ -179,6 +179,41 @@ export function EcranCommentaire({
           />
         </div>
 
+        {/* Publication du commentaire : case dediee, seulement s'il y a un commentaire. */}
+        {brouillon.commentaire.trim() !== '' ? (
+          <div className="flex flex-col gap-4">
+            <label className="flex items-start gap-3 text-base text-texte">
+              <input
+                type="checkbox"
+                checked={brouillon.consentement_publication}
+                onChange={(evenement) =>
+                  changer({ consentement_publication: evenement.target.checked })
+                }
+                className="mt-0.5 h-5 w-5 shrink-0 accent-principale"
+              />
+              <span>{t('envoi.publication')}</span>
+            </label>
+
+            {brouillon.consentement_publication ? (
+              <div className="flex flex-col gap-1">
+                <label htmlFor="champ-prenom-affiche" className={CLASSE_ETIQUETTE}>
+                  {t('envoi.prenomAffiche')}
+                </label>
+                <input
+                  id="champ-prenom-affiche"
+                  type="text"
+                  autoComplete="given-name"
+                  maxLength={40}
+                  value={brouillon.prenom_affiche}
+                  onChange={(evenement) => changer({ prenom_affiche: evenement.target.value })}
+                  className={CLASSE_LIGNE + ' h-11'}
+                />
+                <p className="text-sm text-texte-secondaire">{t('envoi.prenomAfficheAide')}</p>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
         {/* Coordonnees : pas de carte, juste un trait fin au-dessus pour separer. */}
         <section className="flex flex-col gap-6 border-t border-bordure pt-6">
           <div className="flex flex-col gap-1">

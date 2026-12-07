@@ -6,6 +6,15 @@ import type {
   QuestionnairePublic,
   ReponseCreationAvis,
 } from '../types/avis-public'
+import type {
+  CorpsCommande,
+  FiltresCatalogue,
+  ProduitPublic,
+  ReponseAvisPublics,
+  ReponseCatalogue,
+  ReponseCreationCommande,
+  ReponseQrPublic,
+} from '../types/commerce-public'
 
 const BASE = '/api/v1/public/q'
 
@@ -80,4 +89,56 @@ export function envoyerAvis(
     method: 'POST',
     body: JSON.stringify(corps),
   })
+}
+
+// GET /api/v1/public/q/{code} : meme appel que lireQuestionnaire, avec les modules proposes par le QR
+// (avis, catalogue). "questionnaire" vaut null quand le QR propose seulement le catalogue.
+export function lireQr(code: string): Promise<ReponseQrPublic> {
+  return appeler<ReponseQrPublic>(`${BASE}/${encodeURIComponent(code)}`)
+}
+
+// GET /api/v1/public/q/{code}/catalogue : produits, categories et pagination.
+// Une recherche vide ou une page absente ne sont pas envoyees : le serveur prend ses valeurs par defaut.
+export function lireCatalogue(
+  code: string,
+  filtres: FiltresCatalogue = {},
+): Promise<ReponseCatalogue> {
+  const parametres = new URLSearchParams()
+  const recherche = filtres.q?.trim()
+  if (recherche) parametres.set('q', recherche)
+  if (filtres.categorie_id) parametres.set('categorie_id', filtres.categorie_id)
+  if (filtres.page !== undefined) parametres.set('page', String(filtres.page))
+  if (filtres.limite !== undefined) parametres.set('limite', String(filtres.limite))
+  const texte = parametres.toString()
+  return appeler<ReponseCatalogue>(
+    `${BASE}/${encodeURIComponent(code)}/catalogue${texte ? `?${texte}` : ''}`,
+  )
+}
+
+// GET /api/v1/public/q/{code}/catalogue/produits/{id} : la fiche d'un produit (404 si introuvable).
+// Le serveur enveloppe le produit dans { produit }.
+export function lireProduit(
+  code: string,
+  produitId: string,
+): Promise<{ produit: ProduitPublic }> {
+  return appeler<{ produit: ProduitPublic }>(
+    `${BASE}/${encodeURIComponent(code)}/catalogue/produits/${encodeURIComponent(produitId)}`,
+  )
+}
+
+// POST /api/v1/public/q/{code}/commandes : l'envoi d'une commande.
+// Le corps ne contient jamais de prix. Un renvoi avec la meme cle_unique ne cree pas de doublon.
+export function envoyerCommande(
+  code: string,
+  corps: CorpsCommande,
+): Promise<ReponseCreationCommande> {
+  return appeler<ReponseCreationCommande>(`${BASE}/${encodeURIComponent(code)}/commandes`, {
+    method: 'POST',
+    body: JSON.stringify(corps),
+  })
+}
+
+// GET /api/v1/public/q/{code}/avis-publics : note moyenne, nombre d'avis et commentaires publies.
+export function lireAvisPublics(code: string): Promise<ReponseAvisPublics> {
+  return appeler<ReponseAvisPublics>(`${BASE}/${encodeURIComponent(code)}/avis-publics`)
 }

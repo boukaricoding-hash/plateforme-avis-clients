@@ -1,26 +1,26 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ErreurService, lireQuestionnaire } from '../services/api-public'
-import type { QuestionnairePublic } from '../types/avis-public'
+import { ErreurService, lireQr } from '../services/api-public'
+import type { ReponseQrPublic } from '../types/commerce-public'
 
 // Les 3 etats possibles du chargement du questionnaire.
 export type EtatQuestionnaire =
   | { statut: 'chargement' }
   | { statut: 'erreur'; erreur: ErreurService }
-  | { statut: 'pret'; donnees: QuestionnairePublic }
+  | { statut: 'pret'; donnees: ReponseQrPublic }
 
 type EtatAvecCode = { code: string | undefined } & EtatQuestionnaire
 
-// Un appel par code : lireQuestionnaire enregistre un scan a chaque appel,
+// Un appel par code : lireQr enregistre un scan a chaque appel,
 // il ne faut donc pas le repeter (double effet de React en dev, retour a l'accueil).
 // En cas d'erreur, on oublie la requete pour pouvoir reessayer.
-const chargements = new Map<string, Promise<QuestionnairePublic>>()
+const chargements = new Map<string, Promise<ReponseQrPublic>>()
 
-function charger(code: string): Promise<QuestionnairePublic> {
+function charger(code: string): Promise<ReponseQrPublic> {
   const existant = chargements.get(code)
   if (existant !== undefined) {
     return existant
   }
-  const promesse = lireQuestionnaire(code)
+  const promesse = lireQr(code)
   chargements.set(code, promesse)
   promesse.catch(() => {
     chargements.delete(code)

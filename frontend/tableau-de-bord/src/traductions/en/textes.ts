@@ -133,6 +133,8 @@ export const en = {
     responsabiliteTitre: 'Liability',
     responsabiliteTexte:
       '{nom} strives to provide accurate and up-to-date information, but cannot guarantee that the site is free of errors or available without interruption. The feedback collected by the platform is written by the customers of the organizations that use it; {nom} is not its author.',
+    responsabiliteCommerceTexte:
+      'The catalogues, products, prices and descriptions shown on an organization’s page are provided by that organization, which is solely responsible for their accuracy, for the sale and for the service. {nom} is not the seller and is not involved in payment, which is made directly on the spot with the organization.',
     donneesTitre: 'Personal data',
     donneesTexte: 'The information the platform records and your rights are described in our',
     donneesLien: 'privacy policy',
@@ -157,6 +159,13 @@ export const en = {
       'The name, phone number and email address of a person leaving feedback are recorded only if they choose to provide them and give their consent.',
     avisContactTexte:
       'To limit duplicate feedback, an encrypted fingerprint of the device and network is kept with the feedback. The IP address is never kept in plain text, and this fingerprint is erased after 7 days.',
+    avisPublicationTexte:
+      'A comment can only be shown publicly if the person ticked the box provided for this. In that case, only the first name they entered is shown with the comment, never their phone number or email address. The organization chooses each comment to publish and can remove it at any time. The average rating and the number of feedback entries shown are calculated from all feedback.',
+    commandesTitre: 'Orders',
+    commandesTexte:
+      'When a customer places an order from an organization’s catalogue, the platform records the products and quantities, the contact point (table, counter or stand), the date and the order status. The name or table number, the phone number and the note are optional: they are recorded only if provided and are used only to find and prepare the order. They are visible to the organization concerned.',
+    commandesPaiementTexte:
+      'The platform does not process any payment and does not ask for any banking information: payment is made directly on the spot with the organization.',
     cookiesTitre: 'Cookies and on-device storage',
     cookiesIntro: 'The platform uses no advertising cookies or tracking tools. It only keeps:',
     cookieSession:

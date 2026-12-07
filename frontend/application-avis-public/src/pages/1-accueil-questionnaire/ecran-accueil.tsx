@@ -14,6 +14,8 @@ type Proprietes = {
   // Faux tant que l'ecran d'ouverture est la : les elements restent caches,
   // puis ils montent l'un apres l'autre quand cela devient vrai.
   entreeActive: boolean
+  // Si elle est donnee, une fleche de retour vers l'ecran de choix s'affiche (QR avec avis et catalogue).
+  retourChoix?: () => void
 }
 
 // Fond de la page : du peche tres clair en haut (le ton du haut de la mascotte),
@@ -133,6 +135,25 @@ function FlecheDroite() {
   )
 }
 
+// Fleche de retour vers l'ecran de choix.
+function FlecheRetour() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+    >
+      <path d="M19 12H5" />
+      <path d="M11 6l-6 6 6 6" />
+    </svg>
+  )
+}
+
 // Petit logo de l'organisation (ou son initiale si pas de logo), a gauche du nom.
 function LogoEntete({ organisation }: { organisation: QuestionnairePublic['organisation'] }) {
   // Si l'image du logo ne charge pas, on affiche l'initiale.
@@ -183,7 +204,7 @@ function Entree({
 // Ecran E1 : pas de carte, tout est pose directement sur la page, devant un fond sobre et vivant.
 // En haut : le logo et le nom de l'organisation a gauche, l'icone de langue a droite.
 // Au centre : mascotte, numero de table en gras, message d'accueil, duree et bouton Commencer.
-export function EcranAccueil({ donnees, commencer, entreeActive }: Proprietes) {
+export function EcranAccueil({ donnees, commencer, entreeActive, retourChoix }: Proprietes) {
   const { langue, t } = utiliserLangue()
 
   // Message du questionnaire dans la langue choisie, sinon le message par defaut.
@@ -200,6 +221,16 @@ export function EcranAccueil({ donnees, commencer, entreeActive }: Proprietes) {
       <main className="mx-auto flex min-h-svh w-full max-w-md flex-col">
         <div className="flex items-center justify-between gap-4 px-5 pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex min-w-0 items-center gap-3">
+            {retourChoix !== undefined ? (
+              <button
+                type="button"
+                aria-label={t('accueil.retourChoix')}
+                onClick={retourChoix}
+                className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--rayon-sm)] text-texte transition hover:bg-surface/60 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale"
+              >
+                <FlecheRetour />
+              </button>
+            ) : null}
             <div
               className={
                 'transition-opacity duration-700 motion-reduce:opacity-100 motion-reduce:transition-none ' +

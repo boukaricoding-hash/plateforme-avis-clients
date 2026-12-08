@@ -56,6 +56,10 @@ const actif = z.boolean({ error: "Le champ actif doit être vrai ou faux." });
 const enRupture = z.boolean({ error: "Le champ en_rupture doit être vrai ou faux." });
 const categorieId = z.uuid("Identifiant de catégorie invalide.");
 
+// Rubriques de mise en avant : doivent rester identiques a l'enum MiseEnAvant du schema Prisma.
+export const MISES_EN_AVANT = ["NOUVEAUTE", "COUP_DE_COEUR", "A_DECOUVRIR"] as const;
+const miseEnAvant = z.enum(MISES_EN_AVANT, { error: "La rubrique de mise en avant est inconnue." });
+
 // Sans ordre envoye, le service place l'element a la fin de la liste.
 export const schemaCreationCategorie = z.strictObject({
   nom: nomCategorie,
@@ -81,6 +85,8 @@ export const schemaCreationProduit = z.strictObject({
   // actif false = produit cache du catalogue ; en_rupture true = visible mais non commandable
   actif: actif.default(true),
   en_rupture: enRupture.default(false),
+  // sans valeur ou null = produit non mis en avant (un produit n'a qu'une rubrique)
+  mise_en_avant: miseEnAvant.nullable().optional(),
   ordre: ordre.optional(),
 });
 
@@ -94,6 +100,8 @@ export const schemaModificationProduit = z
     // sert a activer, desactiver et marquer en rupture
     actif: actif.optional(),
     en_rupture: enRupture.optional(),
+    // null retire la mise en avant.
+    mise_en_avant: miseEnAvant.nullable().optional(),
     ordre: ordre.optional(),
   })
   .refine((donnees) => Object.keys(donnees).length > 0, {

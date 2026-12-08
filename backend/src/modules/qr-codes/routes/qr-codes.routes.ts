@@ -3,6 +3,7 @@ import { exigerConnexion } from "../../../middleware/exiger-connexion";
 import { exigerOrganisation } from "../../../middleware/exiger-organisation";
 import { exigerRole } from "../../../middleware/exiger-role";
 import {
+  lireLeLien,
   lireLesStatistiquesQr,
   revoquerUnQr,
   telechargerLaPlanche,
@@ -20,6 +21,7 @@ routesQrCodes.use(exigerConnexion, exigerOrganisation);
 routesQrCodes.get("/planche", exigerRole("RESPONSABLE", "GESTIONNAIRE"), telechargerLaPlanche);
 routesQrCodes.get("/statistiques-qr", exigerRole("RESPONSABLE", "GESTIONNAIRE"), lireLesStatistiquesQr);
 routesQrCodes.get("/:id/qr", exigerRole("RESPONSABLE", "GESTIONNAIRE"), telechargerLeQr);
+routesQrCodes.get("/:id/lien", exigerRole("RESPONSABLE", "GESTIONNAIRE"), lireLeLien);
 
 // Revoquer ou regenerer : reserve au Responsable, comme la creation et la modification.
 routesQrCodes.post("/:id/revoquer", exigerRole("RESPONSABLE"), revoquerUnQr);

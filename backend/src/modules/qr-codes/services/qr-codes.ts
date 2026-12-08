@@ -2,6 +2,7 @@ import { prisma } from "../../../configuration/base-de-donnees";
 import { enregistrerAudit } from "../../journal-audit/services/journal";
 import { genererCodePublic } from "../../points-de-contact/services/points-contact";
 import { lireLogoPourChevalet } from "../../organisations/services/logo";
+import { adresseDuQr } from "./qr";
 
 // ------------------------------------------------------------
 // QR codes : lecture, revocation et statistiques (jour 8)
@@ -92,6 +93,18 @@ export async function lirePointPourQr(
     },
     select: CHAMPS_QR,
   });
+}
+
+// Lien d'un QR code : la meme adresse que celle contenue dans le QR (PUBLIC_BASE_URL/q/{code}).
+// Ouvrir ce lien fait la meme chose que scanner le QR code.
+// null si le point n'existe pas dans CETTE organisation (ou hors du perimetre du Gestionnaire).
+export async function lireLienPoint(
+  organisationId: string,
+  perimetre: string[] | null,
+  pointContactId: string,
+): Promise<string | null> {
+  const point = await lirePointPourQr(organisationId, perimetre, pointContactId);
+  return point === null ? null : adresseDuQr(point.code_public);
 }
 
 // Les points a imprimer sur une planche : actifs et non revoques, dans l'ordre naturel.

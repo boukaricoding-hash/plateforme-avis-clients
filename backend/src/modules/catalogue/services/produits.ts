@@ -1,4 +1,4 @@
-import type { Prisma } from "../../../../generated/prisma/client";
+import type { MiseEnAvant, Prisma } from "../../../../generated/prisma/client";
 import { prisma } from "../../../configuration/base-de-donnees";
 import type {
   DonneesCreationProduit,
@@ -16,6 +16,7 @@ const SELECTION_PRODUIT = {
   prix: true,
   actif: true,
   en_rupture: true,
+  mise_en_avant: true,
   ordre: true,
   cree_le: true,
   images: {
@@ -32,6 +33,7 @@ type ProduitLu = {
   prix: number;
   actif: boolean;
   en_rupture: boolean;
+  mise_en_avant: MiseEnAvant | null;
   ordre: number;
   cree_le: Date;
   images: { id: string; chemin: string; ordre: number }[];
@@ -47,6 +49,7 @@ function mettreEnForme(produit: ProduitLu) {
     prix: produit.prix,
     actif: produit.actif,
     en_rupture: produit.en_rupture,
+    mise_en_avant: produit.mise_en_avant,
     ordre: produit.ordre,
     cree_le: produit.cree_le,
     images: produit.images.map(mettreEnFormeImage),
@@ -134,6 +137,8 @@ export async function creerProduit(
       prix: donnees.prix,
       actif: donnees.actif,
       en_rupture: donnees.en_rupture,
+      // absent ou null = produit non mis en avant
+      mise_en_avant: donnees.mise_en_avant ?? null,
       ordre,
     },
     select: SELECTION_PRODUIT,
@@ -165,6 +170,8 @@ export async function modifierProduit(
       ...(donnees.prix !== undefined ? { prix: donnees.prix } : {}),
       ...(donnees.actif !== undefined ? { actif: donnees.actif } : {}),
       ...(donnees.en_rupture !== undefined ? { en_rupture: donnees.en_rupture } : {}),
+      // null retire la mise en avant ; absent = inchange
+      ...(donnees.mise_en_avant !== undefined ? { mise_en_avant: donnees.mise_en_avant } : {}),
       ...(donnees.ordre !== undefined ? { ordre: donnees.ordre } : {}),
     },
   });

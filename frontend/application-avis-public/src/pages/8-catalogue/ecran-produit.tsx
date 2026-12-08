@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { BarrePanier } from '../../composants/commerce/barre-panier'
 import { EnteteCommerce } from '../../composants/commerce/entete-commerce'
 import { SelecteurQuantite } from '../../composants/commerce/selecteur-quantite'
 import { utiliserLangue } from '../../hooks/utiliser-langue'
@@ -230,7 +229,7 @@ function FicheProduit({ produit, panier, retour }: ProprietesFiche) {
 // Ecran de la fiche d'un produit : charge le produit, puis affiche la fiche.
 // Produit introuvable (retire depuis) : message simple avec retour au catalogue.
 // Autre erreur (reseau, serveur) : page d'erreur avec « Reessayer ».
-// Apres un ajout, on revient au catalogue : la barre du panier y montre le nouveau total.
+// Apres un ajout, on revient au catalogue : l'icone du panier y montre le nouveau nombre d'articles.
 export function EcranProduit({ code, produitId, donnees, panier, retour, ouvrirPanier }: Proprietes) {
   const { t } = utiliserLangue()
   const { etat, recharger } = utiliserProduit(code, produitId)
@@ -285,12 +284,6 @@ export function EcranProduit({ code, produitId, donnees, panier, retour, ouvrirP
           <FicheProduit key={etat.produit.id} produit={etat.produit} panier={panier} retour={retour} />
         )}
       </main>
-
-      <BarrePanier
-        nombreArticles={panier.nombreArticles}
-        total={panier.total}
-        ouvrir={ouvrirPanier}
-      />
     </div>
   )
 }

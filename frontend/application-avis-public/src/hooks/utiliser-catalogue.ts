@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ErreurService, lireCatalogue } from '../services/api-public'
-import type { ReponseCatalogue } from '../types/commerce-public'
+import type { MiseEnAvant, ReponseCatalogue } from '../types/commerce-public'
 
 // Nombre de produits par page : assez pour remplir un ecran de telephone, sans alourdir la reponse en 4G.
 export const PRODUITS_PAR_PAGE = 12
@@ -19,6 +19,8 @@ type Entree = {
   // La recherche envoyee au serveur (apres le delai).
   q: string
   categorieId: string | null
+  // Rubrique de mise en avant choisie (Nouveautes...) ; null = toutes les rubriques.
+  rubrique: MiseEnAvant | null
   page: number
 }
 
@@ -31,7 +33,7 @@ type Resultat = {
 }
 
 function creerEntree(code: string): Entree {
-  return { code, texte: '', q: '', categorieId: null, page: 1 }
+  return { code, texte: '', q: '', categorieId: null, rubrique: null, page: 1 }
 }
 
 // Identifie un appel : si la cle de la derniere reponse n'est pas celle d'aujourd'hui, un chargement est en cours.
@@ -39,10 +41,11 @@ function creerCle(
   code: string,
   q: string,
   categorieId: string | null,
+  rubrique: MiseEnAvant | null,
   page: number,
   tentative: number,
 ): string {
-  return [code, q, categorieId ?? '', page, tentative].join('|')
+  return [code, q, categorieId ?? '', rubrique ?? '', page, tentative].join('|')
 }
 
 function versErreurService(erreur: unknown): ErreurService {
@@ -63,21 +66,26 @@ export type ValeurCatalogue = {
   // Texte de la barre de recherche, tel que tape par le client.
   texteRecherche: string
   categorieId: string | null
+  // Rubrique de mise en avant choisie ; null = aucune (toute la liste).
+  rubrique: MiseEnAvant | null
   page: number
-  // Vrai quand une recherche ou une categorie est choisie (pour l'ecran sans resultat).
+  // Vrai quand une recherche, une categorie ou une rubrique est choisie (pour l'ecran sans resultat).
   filtreActif: boolean
   changerRecherche: (texte: string) => void
   // Vide la barre de recherche tout de suite, sans attendre le delai.
   effacerRecherche: () => void
   // null = toutes les categories.
   choisirCategorie: (id: string | null) => void
+  // null = toutes les rubriques. Choisir la rubrique deja active la retire.
+  choisirRubrique: (rubrique: MiseEnAvant | null) => void
   allerA: (page: number) => void
   // Relance l'appel (bouton "Reessayer").
   recharger: () => void
 }
 
-// Lit le catalogue d'un QR code : recherche, categorie et pages.
-// Chaque changement de recherche ou de categorie revient a la page 1.
+// Lit le catalogue d'un QR code : recherche, categorie, rubrique de mise en avant et pages.
+// Chaque changement de recherche, de categorie ou de rubrique revient a la page 1.
+// La liste des produits mis en avant (donnees.mises_en_avant) ne depend pas de ces choix.
 export function utiliserCatalogue(code: string): ValeurCatalogue {
   const [entree, setEntree] = useState<Entree>(() => creerEntree(code))
   const [resultat, setResultat] = useState<Resultat>({
@@ -106,13 +114,14 @@ export function utiliserCatalogue(code: string): ValeurCatalogue {
     }
   }, [entree.texte])
 
-  // Lecture du catalogue a chaque changement de recherche, de categorie ou de page.
+  // Lecture du catalogue a chaque changement de recherche, de categorie, de rubrique ou de page.
   useEffect(() => {
-    const cle = creerCle(code, entree.q, entree.categorieId, entree.page, tentative)
+    const cle = creerCle(code, entree.q, entree.categorieId, entree.rubrique, entree.page, tentative)
     let annule = false
     lireCatalogue(code, {
       q: entree.q,
       categorie_id: entree.categorieId ?? undefined,
+      mise_en_avant: entree.rubrique ?? undefined,
       page: entree.page,
       limite: PRODUITS_PAR_PAGE,
     })
@@ -144,7 +153,7 @@ export function utiliserCatalogue(code: string): ValeurCatalogue {
     return () => {
       annule = true
     }
-  }, [code, entree.q, entree.categorieId, entree.page, tentative])
+  }, [code, entree.q, entree.categorieId, entree.rubrique, entree.page, tentative])
 
   const changerRecherche = useCallback((texte: string) => {
     setEntree((avant) => ({ ...avant, texte: texte.slice(0, RECHERCHE_MAX) }))
@@ -158,6 +167,14 @@ export function utiliserCatalogue(code: string): ValeurCatalogue {
     setEntree((avant) => (avant.categorieId === id ? avant : { ...avant, categorieId: id, page: 1 }))
   }, [])
 
+  const choisirRubrique = useCallback((rubrique: MiseEnAvant | null) => {
+    setEntree((avant) => {
+      // Un second clic sur la rubrique deja choisie la retire.
+      const suivante = avant.rubrique === rubrique ? null : rubrique
+      return suivante === avant.rubrique ? avant : { ...avant, rubrique: suivante, page: 1 }
+    })
+  }, [])
+
   const allerA = useCallback((page: number) => {
     setEntree((avant) => ({ ...avant, page: Math.max(1, Math.floor(page)) }))
   }, [])
@@ -166,7 +183,14 @@ export function utiliserCatalogue(code: string): ValeurCatalogue {
     setTentative((n) => n + 1)
   }, [])
 
-  const cleCourante = creerCle(code, entree.q, entree.categorieId, entree.page, tentative)
+  const cleCourante = creerCle(
+    code,
+    entree.q,
+    entree.categorieId,
+    entree.rubrique,
+    entree.page,
+    tentative,
+  )
   const aJour = resultat.code === code && resultat.cle === cleCourante
 
   return {
@@ -175,11 +199,13 @@ export function utiliserCatalogue(code: string): ValeurCatalogue {
     erreur: aJour ? resultat.erreur : null,
     texteRecherche: entree.texte,
     categorieId: entree.categorieId,
+    rubrique: entree.rubrique,
     page: entree.page,
-    filtreActif: entree.q !== '' || entree.categorieId !== null,
+    filtreActif: entree.q !== '' || entree.categorieId !== null || entree.rubrique !== null,
     changerRecherche,
     effacerRecherche,
     choisirCategorie,
+    choisirRubrique,
     allerA,
     recharger,
   }

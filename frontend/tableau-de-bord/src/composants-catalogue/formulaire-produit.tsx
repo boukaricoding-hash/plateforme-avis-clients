@@ -8,6 +8,7 @@ import type { Langue } from '../types/langue'
 import type { ValeurContexteLangue } from '../traductions/contexte-langue'
 import {
   DESCRIPTION_PRODUIT_MAX,
+  MISES_EN_AVANT,
   NOM_PRODUIT_MAX,
   PRIX_MAX,
   PRIX_MIN,
@@ -22,8 +23,8 @@ import { GestionImagesProduit } from './gestion-images-produit'
 // Responsable seulement. Il s'affiche dans une carte au-dessus de la liste des produits.
 // - produit = null : creation ; produit = un produit : modification (seuls les champs changes
 //   sont envoyes) ;
-// - champs : nom, categorie, prix en FCFA (nombre entier), description, "visible dans le
-//   catalogue" et "en rupture" ;
+// - champs : nom, categorie, prix en FCFA (nombre entier), description, rubrique de mise en
+//   avant (facultative : une seule par produit), "visible dans le catalogue" et "en rupture" ;
 // - a droite (sous le formulaire sur un petit ecran) : l'apercu de la carte vue par le client,
 //   puis les images du produit ;
 // - apres la creation, le formulaire reste ouvert sur le produit cree : on peut tout de suite
@@ -91,6 +92,8 @@ export function FormulaireProduit({
   const idPrix = useId()
   const idAidePrix = useId()
   const idDescription = useId()
+  const idMiseEnAvant = useId()
+  const idAideMiseEnAvant = useId()
   const refNom = useRef<HTMLInputElement | null>(null)
   // Vrai si le dernier enregistrement a cree le produit (le message dit alors d'ajouter les photos).
   const [creeIci, setCreeIci] = useState(false)
@@ -278,6 +281,33 @@ export function FormulaireProduit({
                 {erreurDescription}
               </p>
             )}
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor={idMiseEnAvant} className="text-sm font-medium text-texte">
+              {`${t('catalogue.formulaireProduit.miseEnAvant')} ${t('catalogue.formulaireProduit.facultatif')}`}
+            </label>
+            <select
+              id={idMiseEnAvant}
+              value={valeurs.miseEnAvant ?? ''}
+              aria-describedby={idAideMiseEnAvant}
+              onChange={(evenement) =>
+                changer.miseEnAvant(
+                  MISES_EN_AVANT.find((rubrique) => rubrique === evenement.target.value) ?? null,
+                )
+              }
+              className={CLASSE_CHAMP}
+            >
+              <option value="">{t('catalogue.formulaireProduit.miseEnAvantAucune')}</option>
+              {MISES_EN_AVANT.map((rubrique) => (
+                <option key={rubrique} value={rubrique}>
+                  {t(`catalogue.rubriques.${rubrique}`)}
+                </option>
+              ))}
+            </select>
+            <p id={idAideMiseEnAvant} className="m-0 text-xs text-texte-secondaire">
+              {t('catalogue.formulaireProduit.miseEnAvantAide')}
+            </p>
           </div>
 
           <label className="flex min-h-11 items-center gap-3 text-sm text-texte">

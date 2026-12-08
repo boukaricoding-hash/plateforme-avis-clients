@@ -12,6 +12,10 @@ type Proprietes = {
   nombreArticles?: number
   // Si elle est donnee, l'icone du panier s'affiche a cote du bouton de langue.
   ouvrirPanier?: () => void
+  // Si elle est donnee, la loupe s'affiche a cote de l'icone du panier ; elle ouvre ou ferme la recherche.
+  basculerRecherche?: () => void
+  // true = la ligne de recherche est depliee (la loupe est alors mise en couleur).
+  rechercheOuverte?: boolean
 }
 
 // Fleche de retour.
@@ -29,6 +33,25 @@ function IconeRetour() {
     >
       <path d="M19 12H5" />
       <path d="M11 6l-6 6 6 6" />
+    </svg>
+  )
+}
+
+// Icone de la loupe.
+function IconeLoupe() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-6 w-6"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
     </svg>
   )
 }
@@ -80,13 +103,15 @@ function LogoOrganisation({ organisation }: { organisation: Proprietes['organisa
 
 // Bandeau du haut des ecrans catalogue, produit et panier : fixe en haut pendant le defilement.
 // A gauche : la fleche de retour (si besoin), le logo, le nom de l'organisation et le point de contact (« Table 12 »).
-// A droite : l'icone du panier (si besoin) et le bouton de langue. Respecte la zone sure du telephone (encoche).
+// A droite : la loupe et l'icone du panier (si besoin), puis le bouton de langue. Respecte la zone sure du telephone (encoche).
 export function EnteteCommerce({
   organisation,
   pointContact,
   retour,
   nombreArticles = 0,
   ouvrirPanier,
+  basculerRecherche,
+  rechercheOuverte = false,
 }: Proprietes) {
   const { t } = utiliserLangue()
 
@@ -118,6 +143,18 @@ export function EnteteCommerce({
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          {basculerRecherche !== undefined && (
+            <button
+              type="button"
+              aria-label={t('commerce.rechercher')}
+              aria-expanded={rechercheOuverte}
+              onClick={basculerRecherche}
+              className={`flex h-11 w-11 items-center justify-center rounded-[var(--rayon-sm)] transition duration-300 hover:bg-surface/60 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale ${rechercheOuverte ? 'bg-surface/60 text-principale-fonce' : 'text-texte'}`}
+            >
+              <IconeLoupe />
+            </button>
+          )}
+
           {ouvrirPanier !== undefined && (
             <button
               type="button"

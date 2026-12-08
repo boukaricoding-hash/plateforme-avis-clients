@@ -18,13 +18,15 @@ import {
   type CorpsCreationProduit,
   type CorpsModificationProduit,
   type ImageProduit,
+  type MiseEnAvant,
   type Produit,
 } from '../types/catalogue'
 import type { EtatAction } from './utiliser-sites-points'
 import { utiliserUtilisateur } from './utiliser-utilisateur'
 
 // Toute la logique du formulaire d'un produit (ecran du catalogue, jour 3), au meme endroit :
-// - ce que la personne tape (nom, prix, categorie, description, actif, en rupture) et sa
+// - ce que la personne tape (nom, prix, categorie, description, actif, en rupture, rubrique de
+//   mise en avant : null = aucune) et sa
 //   verification avant l'envoi (le serveur refait toujours la verification) ;
 // - l'enregistrement : creation, ou modification (seuls les champs changes partent) ;
 // - les images du produit : envoyer, monter, descendre, retirer. Chaque action part tout de suite.
@@ -64,6 +66,8 @@ export type ValeursFormulaireProduit = {
   categorieId: string
   actif: boolean
   enRupture: boolean
+  // Rubrique de mise en avant choisie ; null = produit non mis en avant.
+  miseEnAvant: MiseEnAvant | null
 }
 
 export type ChangementsFormulaireProduit = {
@@ -73,6 +77,7 @@ export type ChangementsFormulaireProduit = {
   categorieId: (valeur: string) => void
   actif: (valeur: boolean) => void
   enRupture: (valeur: boolean) => void
+  miseEnAvant: (valeur: MiseEnAvant | null) => void
 }
 
 export type EtatEnregistrementProduit = EtatAction & {
@@ -215,6 +220,7 @@ export function utiliserFormulaireProduit(
   const [categorieId, setCategorieId] = useState(produit?.categorie_id ?? categorieInitialeId ?? '')
   const [actif, setActif] = useState(produit?.actif ?? true)
   const [enRupture, setEnRupture] = useState(produit?.en_rupture ?? false)
+  const [miseEnAvant, setMiseEnAvant] = useState<MiseEnAvant | null>(produit?.mise_en_avant ?? null)
   // Les messages d'erreur apparaissent apres le premier essai d'enregistrement.
   const [tentative, setTentative] = useState(false)
 
@@ -249,7 +255,8 @@ export function utiliserFormulaireProduit(
     descriptionPropre !== (base.description ?? '') ||
     prixNombre !== base.prix ||
     actif !== base.actif ||
-    enRupture !== base.en_rupture
+    enRupture !== base.en_rupture ||
+    miseEnAvant !== base.mise_en_avant
 
   // --- Enregistrement ---------------------------------------------------------------------------
 
@@ -270,6 +277,10 @@ export function utiliserFormulaireProduit(
         prix: prixNombre,
         actif,
         en_rupture: enRupture,
+      }
+      // La rubrique part seulement si une est choisie.
+      if (miseEnAvant !== null) {
+        corps.mise_en_avant = miseEnAvant
       }
       if (descriptionPropre !== '') {
         corps.description = descriptionPropre
@@ -296,6 +307,10 @@ export function utiliserFormulaireProduit(
       if (enRupture !== base.en_rupture) {
         corps.en_rupture = enRupture
       }
+      // null retire la mise en avant.
+      if (miseEnAvant !== base.mise_en_avant) {
+        corps.mise_en_avant = miseEnAvant
+      }
       enregistreMaintenant = await executer(() => modifierProduit(base.id, corps))
     }
 
@@ -310,6 +325,7 @@ export function utiliserFormulaireProduit(
     setCategorieId(enregistreMaintenant.categorie_id)
     setActif(enregistreMaintenant.actif)
     setEnRupture(enregistreMaintenant.en_rupture)
+    setMiseEnAvant(enregistreMaintenant.mise_en_avant)
     setImages(enregistreMaintenant.images)
     return enregistreMaintenant
   }, [
@@ -322,6 +338,7 @@ export function utiliserFormulaireProduit(
     descriptionPropre,
     actif,
     enRupture,
+    miseEnAvant,
     executer,
   ])
 
@@ -450,7 +467,7 @@ export function utiliserFormulaireProduit(
   return {
     creation: base === null,
     produit: base,
-    valeurs: { nom, prix, description, categorieId, actif, enRupture },
+    valeurs: { nom, prix, description, categorieId, actif, enRupture, miseEnAvant },
     changer: {
       nom: setNom,
       prix: setPrix,
@@ -458,6 +475,7 @@ export function utiliserFormulaireProduit(
       categorieId: setCategorieId,
       actif: setActif,
       enRupture: setEnRupture,
+      miseEnAvant: setMiseEnAvant,
     },
     prixNombre,
     erreurs,

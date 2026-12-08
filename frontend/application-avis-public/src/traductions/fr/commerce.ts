@@ -30,6 +30,14 @@ export const frCommerce = {
     pagePrecedente: 'Précédent',
     pageSuivante: 'Suivant',
     pageSur: 'Page {page} sur {pages}',
+    // Page catalogue en rayons (un slider par categorie)
+    accueilTitre: 'Bienvenue chez {nom}',
+    accueilSousTitre: 'Parcourez nos produits et ajoutez vos envies au panier.',
+    produitsDansRayon: 'Produits : {nombre}',
+    voirTout: 'Voir tout',
+    voirToutRayon: 'Voir tous les produits : {nom}',
+    resteADecouvrir: 'Encore {nombre} à découvrir',
+    resultatsTitre: 'Résultats',
     // Produit
     enRupture: 'En rupture',
     dansLePanier: 'Dans le panier : {quantite}',

@@ -24,6 +24,9 @@ type Proprietes = {
 const CHAMP =
   'w-full rounded-[var(--rayon-md)] border border-bordure-champ bg-surface px-4 text-base text-texte placeholder:text-texte-secondaire disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale'
 
+// Type du point de contact d'un QR Boutique (cree depuis la page Catalogue du tableau de bord).
+const TYPE_BOUTIQUE = 'boutique'
+
 // Ecran du panier : les produits (quantite, retrait), le nom ou la table, une remarque,
 // le total, puis le bouton Envoyer. Le paiement se fait sur place : rien n'est paye ici.
 // Des que le client touche Envoyer, le panier est fige : la commande part avec une cle unique,
@@ -39,6 +42,13 @@ export function EcranPanier({ code, donnees, panier, retour, quandConfirmee }: P
 
   const { lignes, client_nom, remarque, envoi_en_attente } = panier.panier
   const panierVide = lignes.length === 0
+  // QR Boutique : pas de tables, donc on demande seulement le nom.
+  const estBoutique = donnees.point_contact.type === TYPE_BOUTIQUE
+  const cleNom = estBoutique ? 'commerce.nomBoutique' : 'commerce.nomOuTable'
+  const cleNomExemple = estBoutique
+    ? 'commerce.nomBoutiquePlaceholder'
+    : 'commerce.nomOuTablePlaceholder'
+  const cleNomAide = estBoutique ? 'commerce.nomBoutiqueAide' : 'commerce.nomOuTableAide'
   const refuses = lignes.filter((ligne) => envoi.produitsRefuses.includes(ligne.produit_id))
 
   return (
@@ -106,7 +116,7 @@ export function EcranPanier({ code, donnees, panier, retour, quandConfirmee }: P
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="panier-nom" className="text-sm font-semibold text-texte">
-                  {t('commerce.nomOuTable')}
+                  {t(cleNom)}
                 </label>
                 <input
                   id="panier-nom"
@@ -114,13 +124,13 @@ export function EcranPanier({ code, donnees, panier, retour, quandConfirmee }: P
                   value={client_nom}
                   maxLength={NOM_MAX}
                   disabled={envoi_en_attente}
-                  placeholder={t('commerce.nomOuTablePlaceholder')}
+                  placeholder={t(cleNomExemple)}
                   autoComplete="off"
                   enterKeyHint="next"
                   onChange={(evenement) => panier.changerNom(evenement.target.value)}
                   className={`h-12 ${CHAMP}`}
                 />
-                <p className="text-sm text-texte-secondaire">{t('commerce.nomOuTableAide')}</p>
+                <p className="text-sm text-texte-secondaire">{t(cleNomAide)}</p>
               </div>
 
               <div className="flex flex-col gap-1.5">

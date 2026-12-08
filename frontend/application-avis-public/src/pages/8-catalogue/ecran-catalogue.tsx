@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BarreRecherche } from '../../composants/commerce/barre-recherche'
+import { BoutonRetourFlottant } from '../../composants/commerce/bouton-retour-flottant'
 import { CarrouselMisesEnAvant } from '../../composants/commerce/carrousel-mises-en-avant'
 import { CarteProduit } from '../../composants/commerce/carte-produit'
 import { EnteteCommerce } from '../../composants/commerce/entete-commerce'
@@ -100,6 +101,7 @@ function RayonsEnAttente() {
 // Le carrousel se cache pendant une recherche (les resultats restent en haut de l'ecran) ;
 // les rubriques restent visibles : on voit toujours celle qui est choisie.
 // Le panier se remplit ici avec le bouton « + » ; l'icone du haut ouvre le panier.
+// Le retour vers l'ecran de choix est un bouton flottant en bas a gauche (seulement si le QR propose les deux modules).
 // Au premier chargement sans reseau (ou catalogue inactif), on affiche la page d'erreur avec « Reessayer ».
 // Si une erreur arrive apres, les produits deja affiches restent et un message avec « Reessayer » s'ajoute.
 export function EcranCatalogue({
@@ -180,7 +182,6 @@ export function EcranCatalogue({
       <EnteteCommerce
         organisation={donnees.organisation}
         pointContact={donnees.point_contact}
-        retour={retour}
         nombreArticles={panier.nombreArticles}
         ouvrirPanier={ouvrirPanier}
         basculerRecherche={basculerRecherche}
@@ -323,6 +324,8 @@ export function EcranCatalogue({
           />
         )}
       </main>
+
+      {retour !== undefined && <BoutonRetourFlottant retour={retour} />}
     </div>
   )
 }

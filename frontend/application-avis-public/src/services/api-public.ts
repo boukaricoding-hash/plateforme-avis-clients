@@ -97,7 +97,7 @@ export function lireQr(code: string): Promise<ReponseQrPublic> {
   return appeler<ReponseQrPublic>(`${BASE}/${encodeURIComponent(code)}`)
 }
 
-// GET /api/v1/public/q/{code}/catalogue : produits, categories et pagination.
+// GET /api/v1/public/q/{code}/catalogue : produits, categories, produits mis en avant et pagination.
 // Une recherche vide ou une page absente ne sont pas envoyees : le serveur prend ses valeurs par defaut.
 export function lireCatalogue(
   code: string,
@@ -107,6 +107,7 @@ export function lireCatalogue(
   const recherche = filtres.q?.trim()
   if (recherche) parametres.set('q', recherche)
   if (filtres.categorie_id) parametres.set('categorie_id', filtres.categorie_id)
+  if (filtres.mise_en_avant) parametres.set('mise_en_avant', filtres.mise_en_avant)
   if (filtres.page !== undefined) parametres.set('page', String(filtres.page))
   if (filtres.limite !== undefined) parametres.set('limite', String(filtres.limite))
   const texte = parametres.toString()

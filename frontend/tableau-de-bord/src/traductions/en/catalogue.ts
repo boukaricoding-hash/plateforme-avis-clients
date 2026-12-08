@@ -145,6 +145,23 @@ export const catalogueEn = {
     erreurOrdre: 'Changing the order failed. Please try again.',
     erreurRetrait: 'Removing the image failed. Please try again.',
   },
+  // Shop QR code (card on the Catalogue page)
+  qrBoutique: {
+    titre: 'Shop QR code',
+    aide: 'One QR code for your whole shop, with no table number. Your customers scan it to leave feedback or browse the catalogue.',
+    site: 'Site',
+    chargement: 'Loading the shop QR code…',
+    aucunSite: 'No active site yet. Create a site first to generate the QR code.',
+    generer: 'Generate the shop QR code',
+    generation: 'Generating…',
+    desactive: 'The shop QR code is disabled or revoked. Re-enable it from the QR codes screen.',
+    apercu: 'Shop QR code',
+    copier: 'Copy link',
+    ouvrir: 'Open link',
+    copie: 'Link copied.',
+    erreurCopie: 'Copying failed. Use “Open link” instead.',
+    erreur: 'Unable to load the shop QR code. Please try again.',
+  },
   apercu: {
     titre: 'Preview',
     aide: 'This is how the product looks to the customer.',

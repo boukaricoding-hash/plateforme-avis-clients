@@ -1,16 +1,22 @@
+import type { MiseEnAvant } from "../../../../generated/prisma/client";
 import { prisma } from "../../../configuration/base-de-donnees";
 import { SELECTION_IMAGE, mettreEnFormeImage } from "../../catalogue/services/images";
+import { MISES_EN_AVANT } from "../../catalogue/validations/catalogue";
 import type { DonneesRechercheCatalogue } from "../validations/catalogue-public";
 
 // Catalogue vu par le client, sans connexion. L'organisation est toujours retrouvee par le code du QR.
 // Visible : produit actif et non supprime, dans une categorie active et non supprimee.
 // Un produit en rupture reste visible (avec en_rupture), mais ne pourra pas etre commande.
+// Les produits mis en avant (carrousel et rubriques) sont choisis par le commercant.
 
 export type EtatErreurCatalogue =
   | "qr_inconnu"
   | "qr_desactive"
   | "organisation_suspendue"
   | "catalogue_inactif";
+
+// Le carrousel reste leger sur un telephone : quelques produits seulement par rubrique.
+const MAXIMUM_PAR_RUBRIQUE = 8;
 
 const SELECTION_PRODUIT_PUBLIC = {
   id: true,
@@ -19,6 +25,7 @@ const SELECTION_PRODUIT_PUBLIC = {
   description: true,
   prix: true,
   en_rupture: true,
+  mise_en_avant: true,
   images: {
     select: SELECTION_IMAGE,
     orderBy: [{ ordre: "asc" as const }, { cree_le: "asc" as const }],
@@ -32,6 +39,7 @@ type ProduitLu = {
   description: string | null;
   prix: number;
   en_rupture: boolean;
+  mise_en_avant: MiseEnAvant | null;
   images: { id: string; chemin: string; ordre: number }[];
 };
 
@@ -43,6 +51,7 @@ function mettreEnForme(produit: ProduitLu) {
     description: produit.description,
     prix: produit.prix,
     en_rupture: produit.en_rupture,
+    mise_en_avant: produit.mise_en_avant,
     images: produit.images.map(mettreEnFormeImage),
   };
 }
@@ -97,17 +106,32 @@ async function verifierQrCatalogue(code: string) {
   return { etat: "ok" as const, point };
 }
 
-// Minuscules et sans accents : "Café Glacé" devient "cafe glace".
+// Produits mis en avant, rubrique par rubrique, sans tenir compte de la recherche en cours.
+async function lireMisesEnAvant(organisationId: string) {
+  const parRubrique = await Promise.all(
+    MISES_EN_AVANT.map((rubrique) =>
+      prisma.produit.findMany({
+        where: { ...conditionsVisibles(organisationId), mise_en_avant: rubrique },
+        select: SELECTION_PRODUIT_PUBLIC,
+        orderBy: [{ categorie: { ordre: "asc" } }, { ordre: "asc" }, { nom: "asc" }, { id: "asc" }],
+        take: MAXIMUM_PAR_RUBRIQUE,
+      }),
+    ),
+  );
+  return parRubrique.flat().map(mettreEnForme);
+}
+
+// Minuscules et sans accents : les majuscules et les accents ne comptent pas dans la recherche.
 export function simplifierTexte(texte: string): string {
   return texte
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
-    .replace(/œ/g, "oe")
-    .replace(/æ/g, "ae");
+    .replace(/\u0153/g, "oe")
+    .replace(/\u00e6/g, "ae");
 }
 
-// Liste des produits : recherche (tous les mots doivent etre trouves), categorie et pagination.
+// Liste des produits : recherche (tous les mots doivent etre trouves), categorie, rubrique et pagination.
 export async function lireCataloguePublic(code: string, filtres: DonneesRechercheCatalogue) {
   const verification = await verifierQrCatalogue(code);
   if (verification.etat !== "ok") {
@@ -133,6 +157,7 @@ export async function lireCataloguePublic(code: string, filtres: DonneesRecherch
     where: {
       ...visibles,
       ...(filtres.categorie_id !== undefined ? { categorie_id: filtres.categorie_id } : {}),
+      ...(filtres.mise_en_avant !== undefined ? { mise_en_avant: filtres.mise_en_avant } : {}),
     },
     select: { id: true, nom: true, description: true },
     orderBy: [{ categorie: { ordre: "asc" } }, { ordre: "asc" }, { nom: "asc" }, { id: "asc" }],
@@ -151,6 +176,8 @@ export async function lireCataloguePublic(code: string, filtres: DonneesRecherch
     orderBy: [{ categorie: { ordre: "asc" } }, { ordre: "asc" }, { nom: "asc" }, { id: "asc" }],
   });
 
+  const misesEnAvant = await lireMisesEnAvant(point.organisation_id);
+
   return {
     etat: "ok" as const,
     donnees: {
@@ -162,6 +189,7 @@ export async function lireCataloguePublic(code: string, filtres: DonneesRecherch
         langue_defaut: point.organisation.langue_defaut,
       },
       categories,
+      mises_en_avant: misesEnAvant,
       produits: lus.map(mettreEnForme),
       pagination: {
         page: filtres.page,

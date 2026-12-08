@@ -793,3 +793,24 @@ Une entree par jour : ce qui a ete fait, les decisions prises, ce qui reste. Cel
 - La politique de confidentialite cite un telephone facultatif pour les commandes ; l'ecran de commande de la page publique ne le demande pas (l'API l'accepte, champ `client_tel`) : a corriger si besoin.
 - Seuil de 300 Ko du fichier principal : tenu en compresse (108 Ko), pas en brut (360 Ko, deja 335 Ko avant ce jour).
 - Le paiement se fait sur place : pas de paiement en ligne.
+
+## Mises en avant - mardi 8 decembre 2026 : carrousel et rubriques du catalogue public, choix par le commercant
+
+**Fait**
+- Branche `catalogue-mises-en-avant`, creee depuis main apres la fusion du jour 4. Une migration (`mises_en_avant_produits`).
+- Base : enum `MiseEnAvant` (`NOUVEAUTE`, `COUP_DE_COEUR`, `A_DECOUVRIR`), colonne facultative `mise_en_avant` sur `produit` et index `(organisation_id, mise_en_avant)`. Un produit n'a qu'une rubrique ; vide = produit non mis en avant.
+- Serveur : `mise_en_avant` accepte a la creation et a la modification d'un produit (`null` la retire, absent ne change rien) ; le catalogue public renvoie la rubrique de chaque produit, la liste `mises_en_avant` (8 produits par rubrique au plus, produits visibles seulement, sans tenir compte de la recherche, de la categorie ni de la page) et accepte le filtre `?mise_en_avant=NOUVEAUTE` (rubrique inconnue : 400).
+- Tests : `mises-en-avant.test.ts` (5 tests : liste des produits visibles de l'organisation, filtre sans changer le carrousel, rubrique inconnue refusee, ajout puis retrait par le Responsable, rubrique inconnue refusee sur un produit).
+- Tableau de bord : types, choix de la rubrique dans le formulaire produit (champ facultatif) et petit badge de la rubrique sur la carte produit.
+- Page publique : types, appel et hook du catalogue (rubrique choisie, retour a la page 1), carrousel `carrousel-mises-en-avant.tsx` (photo en fond, nom et prix, accroche au doigt, points de position, defilement automatique qui s'arrete au toucher), rubriques `onglets-mises-en-avant.tsx` (un second clic retire la rubrique) et `ecran-catalogue.tsx` : carrousel sous la barre de recherche, puis les rubriques, les categories et la liste.
+- Textes francais et anglais : rubriques et carrousel (page publique), rubriques et champ du formulaire produit (tableau de bord).
+
+**Reste a faire**
+- `npx tsc --noEmit` puis `npm test` dans `backend` : pas encore confirmes au moment de cette entree.
+- Verifications du soir : choisir une rubrique pour 2 ou 3 produits depuis le formulaire, puis ouvrir le QR code sur telephone (le carrousel defile, un clic sur une rubrique filtre la liste, un second clic la retire) ; retirer toutes les mises en avant : la page redevient comme avant.
+- Cloture : pull request vers main, fusion, `git checkout main` puis `git pull`.
+
+**Limites**
+- Aucun produit existant n'a de rubrique : le carrousel et les rubriques n'apparaissent qu'apres le premier choix du commercant.
+- Le carrousel se cache pendant une recherche ; les rubriques restent visibles.
+- Le commercant ne choisit pas l'ordre des produits dans le carrousel : il suit l'ordre de la categorie et du produit.

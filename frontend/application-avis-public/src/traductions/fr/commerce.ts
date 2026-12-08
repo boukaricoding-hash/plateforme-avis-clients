@@ -60,6 +60,10 @@ export const frCommerce = {
     nomOuTable: 'Votre nom ou numéro de table',
     nomOuTablePlaceholder: 'Ex. : Table 5',
     nomOuTableAide: 'Pour que votre commande soit retrouvée facilement.',
+    // QR Boutique : pas de tables, on demande seulement le nom
+    nomBoutique: 'Votre nom',
+    nomBoutiquePlaceholder: 'Ex. : Awa',
+    nomBoutiqueAide: 'Pour que votre commande soit retrouvée facilement.',
     remarque: 'Remarque (facultatif)',
     remarquePlaceholder: 'Ex. : sans oignons',
     total: 'Total',

@@ -9,6 +9,7 @@ import { formaterPrix } from '../utilitaires/prix'
 // - le nom, la categorie, la description (3 lignes au plus) et le prix en FCFA ;
 // - "Cache" si le produit est cache du catalogue, "En rupture" s'il est visible mais impossible
 //   a commander (le texte est toujours ecrit : la couleur seule ne suffit pas) ;
+// - la rubrique de mise en avant (Nouveautes, Coups de coeur, A decouvrir), si le produit en a une ;
 // - le Responsable a quatre boutons : modifier (ouvre le formulaire de la page), cacher ou afficher,
 //   marquer en rupture ou remettre en vente, supprimer (confirmation du navigateur) ;
 // - le Gestionnaire lit seulement (aucun bouton, le serveur refuse ses ecritures de toute facon).
@@ -76,6 +77,11 @@ export function CarteProduit({
           {produit.en_rupture && (
             <span className={`${CLASSE_PASTILLE} border-erreur text-erreur`}>
               {t('catalogue.produits.enRupture')}
+            </span>
+          )}
+          {produit.mise_en_avant !== null && (
+            <span className={`${CLASSE_PASTILLE} border-principale text-principale`}>
+              {t(`catalogue.rubriques.${produit.mise_en_avant}`)}
             </span>
           )}
         </div>

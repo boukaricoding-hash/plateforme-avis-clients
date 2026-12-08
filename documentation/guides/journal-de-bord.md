@@ -765,3 +765,31 @@ Une entree par jour : ce qui a ete fait, les decisions prises, ce qui reste. Cel
 
 **Limites**
 - Le secteur Commerce vient des donnees de depart du jour 1 : aucun ecran du back-office n'a ete modifie ce jour pour lui, a confirmer le soir.
+
+## Catalogue jour 4 - dimanche 6 et lundi 7 decembre 2026 : page publique (choix, catalogue, panier, commande, avis publics), textes legaux et documentation
+
+**Fait**
+- Branche `catalogue-jour-4-page-publique`, creee depuis main apres la fusion du jour 3. Aucune migration ce jour. 46 commits.
+- Docker et sauvegarde : volume `donnees-images-produits` sur `/app/televersements/produits` avec `IMAGES_PRODUITS_DOSSIER` ; les scripts `sauvegarder.sh`, `restaurer.sh` et `verifier-restauration.sh` prennent aussi les images (`images-produits-*.tar.gz`) ; guide `sauvegarde-restauration.md` mis a jour.
+- Page d'avis publique (`frontend/application-avis-public`) : types (`commerce-public.ts`) et appels (catalogue, produit, commande, avis publics) ; affichage des prix en FCFA ; panier et commande en attente gardes sur le telephone, avec cle unique.
+- Hooks : panier, catalogue (recherche, categorie, pages de 12 produits), produit, envoi de la commande (nouvel essai automatique toutes les 10 secondes si le reseau coupe, avec la meme cle unique), avis publics.
+- Composants `composants/commerce/` : entete, barre de recherche, pastilles de categories, carte produit (photo en chargement differe), selecteur de quantite, barre du panier, ligne du panier, pagination, bloc des avis publics.
+- Ecrans : choix (« Donner mon avis » ou « Voir le catalogue », note moyenne), catalogue, fiche produit, panier (nom ou table, remarque, envoi), commande envoyee (numero, recapitulatif, paiement sur place).
+- Branchements : case de consentement de publication et prenom affiche a l'ecran de commentaire (E3) ; retour vers l'ecran de choix depuis l'accueil du questionnaire ; page d'erreur du catalogue inactif ; le chargement du QR lit aussi les modules (avis, catalogue) ; routes `catalogue`, `catalogue/:produitId`, `panier` et `commande-envoyee` dans `App.tsx`, avec les quatre ecrans du commerce charges a part (lazy).
+- Textes francais et anglais du catalogue, du panier, de la commande, du retour au choix, de la publication du commentaire et du catalogue inactif.
+- Textes legaux du tableau de bord, en francais et en anglais : politique de confidentialite (commandes, publication des avis) et mentions legales (responsabilite du catalogue et des commandes).
+- Documentation : `guide-du-responsable.md` (nouveau) ; tests 7 a 13 ajoutes a `tests-appareils.md` (choix, catalogue, panier, reseau coupe, produit retire, avis publics, legerete).
+- Tache de rappels : `rappels-commandes.ts` figure dans la branche (commit intitule « Jour 24 : tache de rappels des commandes »).
+- Mesure du build de la page publique (`npm run build`) : fichier principal de 360 Ko bruts et 108 Ko compresses (335 Ko et 101 Ko sur main) ; les ecrans catalogue, produit, panier et commande sont dans des fichiers separes.
+
+**Reste a faire**
+- Entree du jour dans `apres-un-pull.md`.
+- `npx tsc -b` dans les deux frontends, `npx tsc --noEmit` puis `npm test` dans `backend` : pas encore confirmes au moment de cette entree.
+- Verifications du soir : telephone en 4G (scanner, choisir le catalogue, chercher un produit, commander ; la commande arrive chez le responsable avec la bonne table) ; reseau coupe avant l'envoi puis retabli : une seule commande ; prix modifie a la main dans la requete : recalcule ; QR avec un seul module : ouverture directe ; avis publie visible sur l'ecran de choix, jamais sans la case de consentement ; `docker compose down` puis `up` : images des produits toujours la, et sauvegarde qui les contient ; les 13 scenarios de recette.
+- A la main : catalogue du restaurant fictif avec de vraies photos, mise en ligne Docker avec le volume des images, test 4G sur Android et iPhone, impression de 3 ou 4 chevalets.
+- Cloture : pull request vers main, fusion, `git checkout main` puis `git pull`.
+
+**Limites**
+- La politique de confidentialite cite un telephone facultatif pour les commandes ; l'ecran de commande de la page publique ne le demande pas (l'API l'accepte, champ `client_tel`) : a corriger si besoin.
+- Seuil de 300 Ko du fichier principal : tenu en compresse (108 Ko), pas en brut (360 Ko, deja 335 Ko avant ce jour).
+- Le paiement se fait sur place : pas de paiement en ligne.

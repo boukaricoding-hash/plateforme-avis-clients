@@ -1,7 +1,10 @@
 import type { Textes } from '../fr/textes'
+import { enCommerce } from './commerce'
 
 // Textes de la page d'avis en anglais (jours 9 et 10 : ecrans E1 a E5).
 export const en: Textes = {
+  // Catalogue, panier et commande : fichier a part (commerce.ts).
+  ...enCommerce,
   commun: {
     chargement: 'Loading…',
     langue: 'Language',
@@ -14,6 +17,7 @@ export const en: Textes = {
     messageParDefaut: 'Thank you for taking a moment to give us your feedback.',
     duree: 'It takes less than a minute.',
     commencer: 'Start',
+    retourChoix: 'Back to choices',
   },
   question: {
     progression: 'Question {courant} of {total}',
@@ -47,6 +51,11 @@ export const en: Textes = {
     confidentialiteTexte:
       'Your feedback is anonymous. If you leave your details and tick the box, they are visible only to the establishment, and only used to reply to you. You never have to provide them.',
     fermer: 'Close',
+    publication:
+      'I agree that my comment may be published on the establishment’s page, without my contact details.',
+    prenomAffiche: 'First name shown (optional)',
+    prenomAfficheAide:
+      'Only this first name will be visible next to your comment. Without a first name, it is shown as from a customer.',
     envoyer: 'Send',
     envoiEnCours: 'Sending…',
     horsConnexion:
@@ -76,6 +85,10 @@ export const en: Textes = {
     questionnaireInactif: {
       titre: 'Questionnaire unavailable',
       message: 'This questionnaire is not available at the moment.',
+    },
+    catalogueInactif: {
+      titre: 'Catalogue unavailable',
+      message: 'This catalogue is not available right now.',
     },
     evenementPasCommence: {
       titre: 'Not open yet',

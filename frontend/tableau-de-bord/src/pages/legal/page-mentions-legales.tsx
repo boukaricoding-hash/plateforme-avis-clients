@@ -49,6 +49,7 @@ export function PageMentionsLegales() {
       <section className="page-legale-section">
         <h2 className="page-legale-sous-titre">{t('mentions.responsabiliteTitre')}</h2>
         <p>{t('mentions.responsabiliteTexte', { nom: COORDONNEES.nomLegal })}</p>
+        <p>{t('mentions.responsabiliteCommerceTexte', { nom: COORDONNEES.nomLegal })}</p>
       </section>
 
       <section className="page-legale-section">

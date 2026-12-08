@@ -15,6 +15,7 @@ const GROUPES: Record<string, string> = {
   QR_DESACTIVE: 'qrDesactive',
   ORGANISATION_SUSPENDUE: 'organisationSuspendue',
   QUESTIONNAIRE_INACTIF: 'questionnaireInactif',
+  CATALOGUE_INACTIF: 'catalogueInactif',
   EVENEMENT_PAS_COMMENCE: 'evenementPasCommence',
   EVENEMENT_TERMINE: 'evenementTermine',
   AVIS_DEJA_DONNE: 'avisDejaDonne',

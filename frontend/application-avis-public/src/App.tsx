@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Route, Routes, useParams } from 'react-router'
+import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router'
 import {
   creerBrouillonVide,
   effacerBrouillon,
@@ -9,6 +9,8 @@ import {
 } from './brouillon-hors-connexion/brouillon'
 import type { Brouillon } from './brouillon-hors-connexion/brouillon'
 import { utiliserLangue } from './hooks/utiliser-langue'
+import { utiliserPanier } from './hooks/utiliser-panier'
+import type { ValeurPanier } from './hooks/utiliser-panier'
 import { utiliserQuestionnaire } from './hooks/utiliser-questionnaire'
 import { EcranLancement } from './pages/0-lancement/ecran-lancement'
 import { EcranAccueil } from './pages/1-accueil-questionnaire/ecran-accueil'
@@ -17,6 +19,7 @@ import { EcranCommentaire } from './pages/3-commentaire-coordonnees/ecran-commen
 import { EcranRemerciement } from './pages/4-remerciement/ecran-remerciement'
 import { EcranErreur } from './pages/5-pages-erreur/ecran-erreur'
 import { PageApercu } from './pages/6-apercu/page-apercu'
+import { EcranChoix } from './pages/7-choix/ecran-choix'
 import { ErreurService, envoyerAvis } from './services/api-public'
 import type {
   CorpsAvis,
@@ -24,7 +27,31 @@ import type {
   ReponseEnvoyee,
   ValeurReponse,
 } from './types/avis-public'
+import type { CommandeCreee, ReponseQrPublic } from './types/commerce-public'
 import { aUneReponse } from './utilitaires/reponse-donnee'
+
+// Le catalogue, la fiche produit, le panier et la commande envoyee sont charges a part :
+// la page d'avis reste legere, ces ecrans ne se telechargent que si le client les ouvre.
+const EcranCatalogue = lazy(() =>
+  import('./pages/8-catalogue/ecran-catalogue').then((module) => ({
+    default: module.EcranCatalogue,
+  })),
+)
+const EcranProduit = lazy(() =>
+  import('./pages/8-catalogue/ecran-produit').then((module) => ({
+    default: module.EcranProduit,
+  })),
+)
+const EcranPanier = lazy(() =>
+  import('./pages/9-panier/ecran-panier').then((module) => ({
+    default: module.EcranPanier,
+  })),
+)
+const EcranCommandeEnvoyee = lazy(() =>
+  import('./pages/10-commande-envoyee/ecran-commande-envoyee').then((module) => ({
+    default: module.EcranCommandeEnvoyee,
+  })),
+)
 
 type Ecran = 'accueil' | 'questions' | 'commentaire' | 'merci'
 
@@ -53,6 +80,15 @@ function construireCorps(brouillon: Brouillon): CorpsAvis {
     corps.commentaire = commentaire
   }
 
+  // Publication du commentaire : seulement avec un commentaire ET la case dediee cochee.
+  if (commentaire !== '' && brouillon.consentement_publication) {
+    corps.consentement_publication = true
+    const prenom = brouillon.prenom_affiche.trim()
+    if (prenom !== '') {
+      corps.prenom_affiche = prenom
+    }
+  }
+
   const nom = brouillon.contact_nom.trim()
   const telephone = brouillon.contact_tel.trim()
   const email = brouillon.contact_email.trim()
@@ -77,12 +113,14 @@ type ProprietesParcours = {
   donnees: QuestionnairePublic
   // Vrai quand l'ecran d'ouverture est fini : l'accueil peut alors faire son entree.
   lancementFini: boolean
+  // Donne seulement quand le QR propose aussi le catalogue : fleche de retour vers l'ecran de choix.
+  retourChoix?: () => void
 }
 
 // Parcours du client une fois le questionnaire charge :
 // accueil -> questions -> commentaire et coordonnees -> remerciement.
 // Tout est garde dans un brouillon sur le telephone, avec la cle unique de l'envoi.
-function ParcoursAvis({ code, donnees, lancementFini }: ProprietesParcours) {
+function ParcoursAvis({ code, donnees, lancementFini, retourChoix }: ProprietesParcours) {
   const { langue } = utiliserLangue()
   const versionId = donnees.questionnaire.version_id
   const nombreQuestions = donnees.questionnaire.questions.length
@@ -221,6 +259,7 @@ function ParcoursAvis({ code, donnees, lancementFini }: ProprietesParcours) {
       <EcranAccueil
         donnees={donnees}
         entreeActive={lancementFini}
+        retourChoix={retourChoix}
         commencer={() => {
           setDepartQuestions(0)
           setEcran('questions')
@@ -258,12 +297,215 @@ function ParcoursAvis({ code, donnees, lancementFini }: ProprietesParcours) {
   return <EcranRemerciement donnees={donnees} />
 }
 
-type ProprietesPageAvis = {
+// Erreur d'un module que ce QR code ne propose pas : meme page d'erreur que les autres (E5).
+function erreurModule(code: 'CATALOGUE_INACTIF' | 'QUESTIONNAIRE_INACTIF'): ErreurService {
+  return new ErreurService(404, code, 'Module indisponible.', null)
+}
+
+// Ecran de chargement des ecrans charges a part (une fraction de seconde en 4G).
+function Chargement() {
+  const { t } = utiliserLangue()
+  return (
+    <div
+      role="status"
+      className="flex min-h-svh items-center justify-center"
+      style={{ background: 'var(--fond)' }}
+    >
+      <span className="sr-only">{t('commerce.chargementCatalogue')}</span>
+    </div>
+  )
+}
+
+type ProprietesRouteProduit = {
+  code: string
+  donnees: ReponseQrPublic
+  panier: ValeurPanier
+  versCatalogue: () => void
+  versPanier: () => void
+}
+
+// Fiche d'un produit : l'identifiant vient de l'adresse. La cle remet la fiche a zero si le produit change.
+function RouteProduit({ code, donnees, panier, versCatalogue, versPanier }: ProprietesRouteProduit) {
+  const { produitId } = useParams()
+  if (produitId === undefined) {
+    return <Navigate to={`/q/${encodeURIComponent(code)}/catalogue`} replace />
+  }
+  return (
+    <EcranProduit
+      key={produitId}
+      code={code}
+      produitId={produitId}
+      donnees={donnees}
+      panier={panier}
+      retour={versCatalogue}
+      ouvrirPanier={versPanier}
+    />
+  )
+}
+
+type ProprietesContenuQr = {
+  code: string
+  donnees: ReponseQrPublic
+  lancementFini: boolean
+}
+
+// Les ecrans d'un QR code, une fois la reponse du serveur recue.
+// Adresses : /q/CODE (choix ou ouverture directe), /q/CODE/avis, /q/CODE/catalogue,
+// /q/CODE/catalogue/ID, /q/CODE/panier, /q/CODE/commande-envoyee.
+// Le panier est cree ici : le catalogue, la fiche produit et le panier partagent le meme.
+function ContenuQr({ code, donnees, lancementFini }: ProprietesContenuQr) {
+  const navigate = useNavigate()
+  const panier = utiliserPanier(code)
+  const [commande, setCommande] = useState<CommandeCreee | null>(null)
+
+  const { modules } = donnees
+  const deuxModules = modules.avis && modules.catalogue
+  const base = `/q/${encodeURIComponent(code)}`
+  const versChoix = useCallback(() => navigate(base), [navigate, base])
+  const versAvis = useCallback(() => navigate(`${base}/avis`), [navigate, base])
+  const versCatalogue = useCallback(() => navigate(`${base}/catalogue`), [navigate, base])
+  const versPanier = useCallback(() => navigate(`${base}/panier`), [navigate, base])
+
+  // Le questionnaire n'est donne que si le module avis est disponible.
+  const donneesAvis = useMemo<QuestionnairePublic | null>(() => {
+    const questionnaire = donnees.questionnaire
+    if (!donnees.modules.avis || questionnaire === null) {
+      return null
+    }
+    return { ...donnees, questionnaire }
+  }, [donnees])
+
+  // Une commande en cours d'envoi (page rechargee, reseau coupe) reprend directement sur le panier.
+  const [reprendreCommande] = useState(
+    () => modules.catalogue && panier.panier.envoi_en_attente,
+  )
+  useEffect(() => {
+    if (reprendreCommande) {
+      navigate(`${base}/panier`, { replace: true })
+    }
+  }, [reprendreCommande, navigate, base])
+
+  // Ouverture du QR : choix si les deux modules sont la, sinon directement le seul module actif.
+  let ouverture: ReactNode
+  if (deuxModules) {
+    ouverture = (
+      <EcranChoix
+        code={code}
+        donnees={donnees}
+        donnerAvis={versAvis}
+        voirCatalogue={versCatalogue}
+        entreeActive={lancementFini}
+      />
+    )
+  } else if (modules.catalogue) {
+    ouverture = <Navigate to={`${base}/catalogue`} replace />
+  } else {
+    ouverture = <Navigate to={`${base}/avis`} replace />
+  }
+
+  const erreurCatalogue = <EcranErreur erreur={erreurModule('CATALOGUE_INACTIF')} />
+
+  return (
+    <Suspense fallback={<Chargement />}>
+      <Routes>
+        <Route index element={ouverture} />
+        <Route
+          path="avis"
+          element={
+            donneesAvis === null ? (
+              <EcranErreur erreur={erreurModule('QUESTIONNAIRE_INACTIF')} />
+            ) : (
+              <ParcoursAvis
+                code={code}
+                donnees={donneesAvis}
+                lancementFini={lancementFini}
+                retourChoix={deuxModules ? versChoix : undefined}
+              />
+            )
+          }
+        />
+        <Route
+          path="catalogue"
+          element={
+            modules.catalogue ? (
+              <EcranCatalogue
+                code={code}
+                donnees={donnees}
+                panier={panier}
+                ouvrirProduit={(produitId) =>
+                  navigate(`${base}/catalogue/${encodeURIComponent(produitId)}`)
+                }
+                ouvrirPanier={versPanier}
+                retour={deuxModules ? versChoix : undefined}
+              />
+            ) : (
+              erreurCatalogue
+            )
+          }
+        />
+        <Route
+          path="catalogue/:produitId"
+          element={
+            modules.catalogue ? (
+              <RouteProduit
+                code={code}
+                donnees={donnees}
+                panier={panier}
+                versCatalogue={versCatalogue}
+                versPanier={versPanier}
+              />
+            ) : (
+              erreurCatalogue
+            )
+          }
+        />
+        <Route
+          path="panier"
+          element={
+            modules.catalogue ? (
+              <EcranPanier
+                code={code}
+                donnees={donnees}
+                panier={panier}
+                retour={versCatalogue}
+                quandConfirmee={(reponse) => {
+                  setCommande(reponse.commande)
+                  // Remplace le panier dans l'historique : Retour ne ramene pas sur un panier vide.
+                  navigate(`${base}/commande-envoyee`, { replace: true })
+                }}
+              />
+            ) : (
+              erreurCatalogue
+            )
+          }
+        />
+        <Route
+          path="commande-envoyee"
+          element={
+            modules.catalogue && commande !== null ? (
+              <EcranCommandeEnvoyee
+                donnees={donnees}
+                commande={commande}
+                commanderEncore={versCatalogue}
+                donnerAvis={modules.avis ? versAvis : undefined}
+              />
+            ) : (
+              <Navigate to={base} replace />
+            )
+          }
+        />
+        <Route path="*" element={<Navigate to={base} replace />} />
+      </Routes>
+    </Suspense>
+  )
+}
+
+type ProprietesPageQr = {
   code: string | undefined
 }
 
-// Page d'avis d'un QR code : ecran d'ouverture anime des le scan, erreur (E5), puis le parcours.
-function PageAvis({ code }: ProprietesPageAvis) {
+// Page d'un QR code : ecran d'ouverture anime des le scan, erreur (E5), puis les ecrans du QR.
+function PageQr({ code }: ProprietesPageQr) {
   const { etat, recharger } = utiliserQuestionnaire(code)
 
   // L'ecran d'ouverture ne se joue qu'une fois par scan.
@@ -281,10 +523,10 @@ function PageAvis({ code }: ProprietesPageAvis) {
         : new ErreurService(404, 'QR_INCONNU', 'Code absent.', null)
     contenu = <EcranErreur erreur={erreur} reessayer={recharger} />
   } else if (etat.statut === 'pret') {
-    contenu = <ParcoursAvis code={code} donnees={etat.donnees} lancementFini={lancementFini} />
+    contenu = <ContenuQr code={code} donnees={etat.donnees} lancementFini={lancementFini} />
   }
 
-  // Le parcours se charge en dessous de l'ecran d'ouverture, qui s'efface pour le reveler.
+  // Les ecrans se chargent en dessous de l'ecran d'ouverture, qui s'efface pour les reveler.
   // L'ecran d'ouverture garde toujours la meme place ici : son animation ne repart pas a zero.
   return (
     <>
@@ -300,9 +542,9 @@ function PageAvis({ code }: ProprietesPageAvis) {
 }
 
 // La cle remet tout a zero si le code du QR change dans l'adresse.
-function RouteAvis() {
+function RouteQr() {
   const { code } = useParams()
-  return <PageAvis key={code} code={code} />
+  return <PageQr key={code} code={code} />
 }
 
 function PageIntrouvable() {
@@ -317,7 +559,7 @@ function PageIntrouvable() {
 function App() {
   return (
     <Routes>
-      <Route path="/q/:code" element={<RouteAvis />} />
+      <Route path="/q/:code/*" element={<RouteQr />} />
       <Route path="/apercu" element={<PageApercu />} />
       <Route path="*" element={<PageIntrouvable />} />
     </Routes>

@@ -1,6 +1,10 @@
+import { frCommerce } from './commerce'
+
 // Textes de la page d'avis en francais (jours 9 et 10 : ecrans E1 a E5).
 // Les textes entre accolades, comme {courant}, sont remplaces par le code.
 export const fr = {
+  // Catalogue, panier et commande : fichier a part (commerce.ts).
+  ...frCommerce,
   commun: {
     chargement: 'Chargement…',
     langue: 'Langue',
@@ -13,6 +17,7 @@ export const fr = {
     messageParDefaut: 'Merci de prendre un instant pour nous donner votre avis.',
     duree: 'Cela prend moins d’une minute.',
     commencer: 'Commencer',
+    retourChoix: 'Retour au choix',
   },
   question: {
     progression: 'Question {courant} sur {total}',
@@ -46,6 +51,11 @@ export const fr = {
     confidentialiteTexte:
       'Votre avis est anonyme. Si vous laissez vos coordonnées et cochez la case, elles sont visibles uniquement par l’établissement, uniquement pour vous répondre. Vous n’êtes jamais obligé de les donner.',
     fermer: 'Fermer',
+    publication:
+      'J’accepte que mon commentaire soit publié sur la page de l’établissement, sans mes coordonnées.',
+    prenomAffiche: 'Prénom affiché (facultatif)',
+    prenomAfficheAide:
+      'Seul ce prénom sera visible à côté de votre commentaire. Sans prénom, il apparaît comme « Un client ».',
     envoyer: 'Envoyer',
     envoiEnCours: 'Envoi en cours…',
     horsConnexion:
@@ -75,6 +85,10 @@ export const fr = {
     questionnaireInactif: {
       titre: 'Questionnaire indisponible',
       message: 'Ce questionnaire n’est pas disponible pour le moment.',
+    },
+    catalogueInactif: {
+      titre: 'Catalogue indisponible',
+      message: 'Ce catalogue n’est pas disponible pour le moment.',
     },
     evenementPasCommence: {
       titre: 'Pas encore ouvert',

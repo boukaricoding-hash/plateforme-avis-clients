@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Restauration d'une sauvegarde : base PostgreSQL (+ logos si fournis).
+# Restauration d'une sauvegarde : base PostgreSQL (+ logos et images des produits si fournis).
 # Usage :
 #   bash backend/scripts/sauvegarde/restaurer.sh [options] FICHIER_BASE.dump
 # Options :
 #   --logos FICHIER.tar.gz : restaure aussi les logos des organisations
+#   --images FICHIER.tar.gz : restaure aussi les images des produits
 #   --ecraser              : autorise la restauration dans une base qui contient deja des tables
 #                            (les objets existants sont supprimes puis recrees)
 #   --oui                  : ne demande pas de confirmation (a utiliser avec --ecraser)
@@ -23,6 +24,7 @@ echec() {
 
 FICHIER_BASE=""
 FICHIER_LOGOS=""
+FICHIER_IMAGES=""
 ECRASER=0
 CONFIRME=0
 
@@ -31,6 +33,11 @@ while [[ $# -gt 0 ]]; do
     --logos)
       [[ $# -ge 2 ]] || echec "--logos attend un nom de fichier."
       FICHIER_LOGOS="$2"
+      shift 2
+      ;;
+    --images)
+      [[ $# -ge 2 ]] || echec "--images attend un nom de fichier."
+      FICHIER_IMAGES="$2"
       shift 2
       ;;
     --ecraser)
@@ -53,10 +60,13 @@ while [[ $# -gt 0 ]]; do
 done
 
 [[ -n "$FICHIER_BASE" ]] \
-  || echec "Il manque le fichier de sauvegarde. Usage : bash backend/scripts/sauvegarde/restaurer.sh [--ecraser] [--oui] [--logos FICHIER.tar.gz] FICHIER_BASE.dump"
+  || echec "Il manque le fichier de sauvegarde. Usage : bash backend/scripts/sauvegarde/restaurer.sh [--ecraser] [--oui] [--logos FICHIER.tar.gz] [--images FICHIER.tar.gz] FICHIER_BASE.dump"
 [[ -f "$FICHIER_BASE" ]] || echec "Fichier introuvable : $FICHIER_BASE"
 if [[ -n "$FICHIER_LOGOS" ]]; then
   [[ -f "$FICHIER_LOGOS" ]] || echec "Fichier introuvable : $FICHIER_LOGOS"
+fi
+if [[ -n "$FICHIER_IMAGES" ]]; then
+  [[ -f "$FICHIER_IMAGES" ]] || echec "Fichier introuvable : $FICHIER_IMAGES"
 fi
 
 # Chemins absolus : le script se place ensuite a la racine du depot
@@ -66,6 +76,9 @@ chemin_absolu() {
 FICHIER_BASE="$(chemin_absolu "$FICHIER_BASE")"
 if [[ -n "$FICHIER_LOGOS" ]]; then
   FICHIER_LOGOS="$(chemin_absolu "$FICHIER_LOGOS")"
+fi
+if [[ -n "$FICHIER_IMAGES" ]]; then
+  FICHIER_IMAGES="$(chemin_absolu "$FICHIER_IMAGES")"
 fi
 
 RACINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -88,6 +101,12 @@ echo "$SERVICES_ACTIFS" | grep -qx "base-de-donnees" \
 # Controle de lecture avant de toucher a quoi que ce soit
 dans_base pg_restore --list < "$FICHIER_BASE" > /dev/null \
   || echec "Ce fichier est illisible ou n'est pas une sauvegarde de la base."
+if [[ -n "$FICHIER_LOGOS" ]]; then
+  tar -tzf "$FICHIER_LOGOS" > /dev/null || echec "L'archive des logos est illisible."
+fi
+if [[ -n "$FICHIER_IMAGES" ]]; then
+  tar -tzf "$FICHIER_IMAGES" > /dev/null || echec "L'archive des images des produits est illisible."
+fi
 
 BASE_PLATEFORME="$(dans_base sh -c 'printf %s "$POSTGRES_DB"')"
 CIBLE="${BASE_CIBLE:-$BASE_PLATEFORME}"
@@ -98,8 +117,8 @@ if [[ "$CIBLE" == "$BASE_PLATEFORME" ]]; then
   if echo "$SERVICES_ACTIFS" | grep -qx "application"; then
     echec "L'application tourne : arrête-la avant de restaurer la base de la plateforme (docker compose stop application)."
   fi
-elif [[ -n "$FICHIER_LOGOS" ]]; then
-  echec "--logos ne s'utilise que pour la restauration de la base de la plateforme (pas avec BASE_CIBLE)."
+elif [[ -n "$FICHIER_LOGOS" || -n "$FICHIER_IMAGES" ]]; then
+  echec "--logos et --images ne s'utilisent que pour la restauration de la base de la plateforme (pas avec BASE_CIBLE)."
 fi
 
 # Options de pg_restore : tout ou rien (une seule transaction)
@@ -134,11 +153,18 @@ echo "✓ Base « $CIBLE » restaurée ($NB_APRES tables)."
 
 # Logos : docker compose run fonctionne meme si l'application est arretee
 if [[ -n "$FICHIER_LOGOS" ]]; then
-  tar -tzf "$FICHIER_LOGOS" > /dev/null || echec "L'archive des logos est illisible."
   echo "Restauration des logos..."
   docker compose run --rm --no-deps -T application tar -xzf - -C /app/televersements/logos \
     < "$FICHIER_LOGOS" || echec "La restauration des logos a échoué."
   echo "✓ Logos restaurés."
+fi
+
+# Images des produits : meme principe que les logos
+if [[ -n "$FICHIER_IMAGES" ]]; then
+  echo "Restauration des images des produits..."
+  docker compose run --rm --no-deps -T application tar -xzf - -C /app/televersements/produits \
+    < "$FICHIER_IMAGES" || echec "La restauration des images des produits a échoué."
+  echo "✓ Images des produits restaurées."
 fi
 
 if [[ "$CIBLE" == "$BASE_PLATEFORME" ]]; then

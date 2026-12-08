@@ -48,6 +48,9 @@ services:
       TABLEAU_DE_BORD_URL: ${TABLEAU_DE_BORD_URL:-${PUBLIC_BASE_URL:-http://localhost:3000}/tableau-de-bord}
       # Dossier des logos des organisations : il est dans le volume donnees-logos (il survit aux redemarrages).
       LOGOS_DOSSIER: /app/televersements/logos
+      # Dossier des images des produits : il est dans le volume donnees-images-produits (il survit aux
+      # redemarrages et aux redeploiements, et il est inclus dans la sauvegarde).
+      IMAGES_PRODUITS_DOSSIER: /app/televersements/produits
       # E-mails : dans Docker, "localhost" est le conteneur lui-meme, pas Mailpit. Ces valeurs remplacent
       # SMTP_HOTE, SMTP_PORT et SMTP_SECURISE de backend/.env. Avec un vrai service (Brevo, Mailgun...),
       # definir SMTP_HOTE_DOCKER, SMTP_PORT_DOCKER et SMTP_SECURISE_DOCKER dans le .env de la racine.
@@ -59,7 +62,9 @@ services:
       - "3000:3000"
     volumes:
       - donnees-logos:/app/televersements/logos
+      - donnees-images-produits:/app/televersements/produits
 
 volumes:
   donnees-postgres:
   donnees-logos:
+  donnees-images-produits:

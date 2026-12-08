@@ -84,6 +84,10 @@ export type CorpsAvis = {
   contact_tel?: string
   contact_email?: string
   consentement?: boolean
+  // Case dediee a la publication du commentaire (distincte du consentement aux coordonnees).
+  consentement_publication?: boolean
+  // Prenom affiche a cote du commentaire publie (40 caracteres maximum).
+  prenom_affiche?: string
   // Champ piege (anti-robot) : toujours laisse vide.
   site_web?: string
 }

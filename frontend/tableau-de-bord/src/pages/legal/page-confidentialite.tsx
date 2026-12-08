@@ -5,7 +5,8 @@ import { COORDONNEES } from '../../utilitaires/coordonnees'
 
 // Politique de confidentialite (page publique, route /confidentialite).
 // Elle decrit ce que la plateforme enregistre vraiment : comptes des responsables, avis des
-// clients (coordonnees facultatives, avec consentement), cookies techniques et journal des
+// clients (coordonnees facultatives, avec consentement, publication du commentaire), commandes,
+// cookies techniques et journal des
 // actions sensibles. Les textes sont dans traductions/fr/textes.ts et en/textes.ts,
 // sous la cle "confidentialite".
 export function PageConfidentialite() {
@@ -31,6 +32,13 @@ export function PageConfidentialite() {
         <h2 className="page-legale-sous-titre">{t('confidentialite.avisTitre')}</h2>
         <p>{t('confidentialite.avisTexte')}</p>
         <p>{t('confidentialite.avisContactTexte')}</p>
+        <p>{t('confidentialite.avisPublicationTexte')}</p>
+      </section>
+
+      <section className="page-legale-section">
+        <h2 className="page-legale-sous-titre">{t('confidentialite.commandesTitre')}</h2>
+        <p>{t('confidentialite.commandesTexte')}</p>
+        <p>{t('confidentialite.commandesPaiementTexte')}</p>
       </section>
 
       <section className="page-legale-section">

@@ -71,3 +71,69 @@ La page garde `noindex` : les moteurs de recherche ne la listent pas, mais l'ape
 
 - Le tableau de bord part en un seul fichier JavaScript d'environ 400 Ko compressés. C'est lui, plus que les images, qui pèse sur une connexion lente : à surveiller si le test 3 est mauvais.
 - Les images `data.png` et `connexion.png` ne sont plus utilisées par la page ; elles sont encore dans `public/` et peuvent être retirées plus tard.
+
+# Tests sur appareils : catalogue et commande (page publique)
+
+Cette liste vérifie à la main le parcours d'un client sur de vrais téléphones : scan, choix, catalogue, panier, commande, et les avis publics. Elle correspond au jour 4 du catalogue. Pour me renvoyer tes résultats, utilise la même forme que plus haut, par exemple : `9 - Android Chrome - la barre du panier cache le bouton Envoyer`. Les numéros continuent ceux de la liste de la page de connexion.
+
+## Avant de commencer
+
+- Prépare une organisation avec le catalogue activé et les deux modules (avis et catalogue). Il faut au moins 13 produits pour voir le feuilletage (12 produits par page), dont un produit en rupture, un produit caché et un produit avec 3 images.
+- Ouvre le tableau de bord du responsable sur un autre appareil, à l'écran Commandes, pour voir les commandes arriver.
+- Teste en 4G (pas en Wi-Fi), sur Chrome Android puis sur Safari iPhone, en navigation privée. Scanne le chevalet imprimé, ou ouvre l'adresse du QR code (de la forme `.../q/<code>`).
+- Pour les tests réseau, prévois le mode avion du téléphone.
+
+## 7. Scan et écran de choix
+
+- [ ] Le chevalet imprimé se scanne facilement, à environ 30 cm.
+- [ ] L'écran « Que souhaitez-vous faire ? » montre « Donner mon avis » et « Voir le catalogue », avec la note moyenne et le nombre d'avis.
+- [ ] Les deux gros boutons se touchent facilement du pouce.
+- [ ] Un QR code d'une autre table affiche le même choix.
+- [ ] Dans Paramètres, ne laisse que « Catalogue et commandes » : le scan ouvre directement le catalogue. Ne laisse que « Avis clients » : le scan ouvre directement le questionnaire. Remets ensuite les deux modules.
+
+## 8. Catalogue
+
+- [ ] Les cartes montrent la photo, le nom et le prix en FCFA. Le produit en rupture affiche « En rupture » ; le produit caché n'apparaît pas.
+- [ ] Onglet Réseau (téléphone relié à Chrome, ou F12 en mode appareil) : les photos des produits du bas de la liste ne se chargent qu'en défilant (chargement différé).
+- [ ] La recherche trouve un produit sans tenir compte des accents ni des majuscules (taper `cafe` trouve « Café »). Le résultat arrive après un court instant.
+- [ ] « Effacer la recherche » remet toute la liste. Une recherche sans résultat affiche « Aucun produit ne correspond à votre recherche. » et « Effacer les filtres ».
+- [ ] Les boutons de catégories (« Tout » et les autres) filtrent bien la liste.
+- [ ] Avec plus de 12 produits : « Page 1 sur 2 », « Suivant » et « Précédent » fonctionnent.
+- [ ] La fiche d'un produit montre les photos (« Photo 1 sur 3 »), la description et « Ajouter au panier ». « Retour au catalogue » revient à la bonne page de la liste.
+
+## 9. Panier et commande
+
+- [ ] Ajoute deux produits et change les quantités avec les boutons plus et moins. La barre « Voir le panier » affiche le nombre d'articles.
+- [ ] Ferme l'onglet puis rescanne le QR code : le panier est toujours là (il est gardé sur le téléphone).
+- [ ] L'écran « Votre panier » montre le total et « Le paiement se fait sur place. ». Remplis « Votre nom ou numéro de table » (par exemple `Table 5`) et une remarque.
+- [ ] iPhone : en touchant un champ, la page ne zoome pas toute seule ; le clavier ne cache pas le bouton « Envoyer la commande ».
+- [ ] Après l'envoi : l'écran « Commande envoyée » montre le numéro de commande, « Paiement sur place » et le récapitulatif.
+- [ ] Chez le responsable, en moins de 10 secondes : la commande apparaît avec le même numéro, le nom ou la table, le bon point de contact, la remarque et le même total. La cloche affiche la notification, et un clic l'ouvre.
+- [ ] Le responsable passe la commande en préparation puis servie : l'historique est juste.
+- [ ] Modifie à la main le prix dans la requête (Thunder Client) : le total enregistré reste celui du catalogue.
+
+## 10. Réseau coupé
+
+- [ ] Mets le téléphone en mode avion, puis touche « Envoyer la commande » : le message « Pas de connexion. Votre commande est gardée sur votre téléphone… » apparaît.
+- [ ] Rétablis le réseau sans rien toucher : la commande part toute seule (nouvel essai toutes les 10 secondes) et l'écran « Commande envoyée » apparaît.
+- [ ] Chez le responsable : une seule commande, jamais deux.
+- [ ] Recommence en coupant le réseau juste après avoir touché « Envoyer la commande » : toujours une seule commande.
+
+## 11. Produit retiré avant l'envoi
+
+- [ ] Avec un produit dans le panier, le responsable le met en rupture. Touche « Envoyer la commande » : le message « Certains produits ne peuvent plus être commandés. » apparaît et le produit est signalé dans le panier.
+- [ ] Retire ce produit du panier et renvoie : la commande passe.
+
+## 12. Avis publics et consentement
+
+- [ ] À l'écran de commentaire : la case « J'accepte que mon commentaire soit publié sur la page de l'établissement, sans mes coordonnées. » et le champ « Prénom affiché (facultatif) » sont visibles et se touchent bien.
+- [ ] Donne un avis avec commentaire sans cocher la case : chez le responsable, le bouton « Afficher publiquement » est inactif.
+- [ ] Donne un avis avec commentaire en cochant la case, avec un prénom : le responsable peut l'afficher.
+- [ ] Le commentaire apparaît sur l'écran de choix (« Avis des clients ») avec le prénom, ou « Un client » si aucun prénom. Jamais de téléphone ni d'e-mail.
+- [ ] La note moyenne et le nombre d'avis sont les mêmes que sur le tableau de bord.
+- [ ] Le responsable retire le commentaire : il disparaît de l'écran de choix.
+
+## 13. Légèreté
+
+- [ ] Onglet Réseau en « Slow 4G » : l'écran de choix s'affiche vite (repère : moins de 3 secondes), et les fichiers du catalogue (`ecran-catalogue-...`) ne sont chargés qu'après « Voir le catalogue ».
+- [ ] `npm run build` dans `frontend\application-avis-public` : le fichier principal `index-....js` ne grossit pas fortement. Repère du 7 décembre 2026 : environ 360 Ko bruts, 108 Ko compressés. Le catalogue, le panier et la commande sont dans des fichiers séparés, chargés à la demande.

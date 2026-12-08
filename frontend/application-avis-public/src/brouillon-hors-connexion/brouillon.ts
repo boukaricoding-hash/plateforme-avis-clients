@@ -16,6 +16,10 @@ export type Brouillon = {
   contact_tel: string
   contact_email: string
   consentement: boolean
+  // Case dediee a la publication du commentaire (distincte du consentement aux coordonnees).
+  consentement_publication: boolean
+  // Prenom affiche a cote du commentaire publie.
+  prenom_affiche: string
   // Vrai des que le client a touche Envoyer et que le serveur n'a pas encore confirme.
   // C'est ce qui declenche le renvoi automatique au retour du reseau.
   envoi_en_attente: boolean
@@ -43,6 +47,8 @@ export function creerBrouillonVide(versionId: string, langue: Langue): Brouillon
     contact_tel: '',
     contact_email: '',
     consentement: false,
+    consentement_publication: false,
+    prenom_affiche: '',
     envoi_en_attente: false,
     mis_a_jour_le: Date.now(),
   }
@@ -68,6 +74,8 @@ function versBrouillon(valeur: unknown): Brouillon | null {
     contact_email,
     consentement,
     envoi_en_attente,
+    consentement_publication,
+    prenom_affiche,
     mis_a_jour_le,
   } = valeur
   if (
@@ -96,6 +104,10 @@ function versBrouillon(valeur: unknown): Brouillon | null {
     contact_email,
     consentement,
     envoi_en_attente,
+    // Un brouillon ecrit avant l'ajout de ces deux champs reste valide.
+    consentement_publication:
+      typeof consentement_publication === 'boolean' ? consentement_publication : false,
+    prenom_affiche: typeof prenom_affiche === 'string' ? prenom_affiche : '',
     mis_a_jour_le,
   }
 }

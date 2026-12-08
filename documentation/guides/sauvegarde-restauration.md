@@ -6,6 +6,7 @@ Cette procédure répond au scénario de recette 12 : restaurer une sauvegarde s
 
 - La base PostgreSQL (volume `donnees-postgres`), au format `pg_dump -Fc` : `base-AAAA-MM-JJ_HHMMSS.dump`.
 - Les logos des organisations (volume `donnees-logos`), en archive : `logos-AAAA-MM-JJ_HHMMSS.tar.gz`.
+- Les images des produits du catalogue (volume `donnees-images-produits`), en archive : `images-produits-AAAA-MM-JJ_HHMMSS.tar.gz`. Sans cette archive, les photos des produits sont perdues si le volume disparaît.
 
 Le code est dans Git. Le fichier `.env` n'est pas dans la sauvegarde : garde-le à part, en lieu sûr.
 
@@ -16,7 +17,7 @@ Les fichiers vont dans `sauvegardes/` à la racine du dépôt (ignoré par Git, 
     bash backend/scripts/sauvegarde/sauvegarder.sh
 
 - Le conteneur de la base doit tourner : `docker compose up -d base-de-donnees`.
-- Si l'application ne tourne pas, la base est sauvegardée mais pas les logos, et le script l'écrit.
+- Si l'application ne tourne pas, la base est sauvegardée mais ni les logos ni les images des produits, et le script l'écrit.
 - Fin attendue : `✓ Sauvegarde terminée.`
 - Variables facultatives : `DOSSIER_SAUVEGARDES` (dossier de destination) et `RETENTION_JOURS` (30 par défaut).
 
@@ -34,18 +35,18 @@ Le lendemain matin, vérifier avec `ls -l sauvegardes` et en lisant `/var/log/sa
 2. Restaurer :
    - Dans une nouvelle base (elle est créée si elle n'existe pas) :
      `BASE_CIBLE=test_restauration bash backend/scripts/sauvegarde/restaurer.sh sauvegardes/base-AAAA-MM-JJ_HHMMSS.dump`
-   - Dans la base de la plateforme, avec les logos :
-     `bash backend/scripts/sauvegarde/restaurer.sh --ecraser --logos sauvegardes/logos-AAAA-MM-JJ_HHMMSS.tar.gz sauvegardes/base-AAAA-MM-JJ_HHMMSS.dump`
+   - Dans la base de la plateforme, avec les logos et les images des produits :
+     `bash backend/scripts/sauvegarde/restaurer.sh --ecraser --logos sauvegardes/logos-AAAA-MM-JJ_HHMMSS.tar.gz --images sauvegardes/images-produits-AAAA-MM-JJ_HHMMSS.tar.gz sauvegardes/base-AAAA-MM-JJ_HHMMSS.dump`
 3. Si la base de la plateforme contient déjà des tables, le script demande de taper son nom pour confirmer (`--oui` supprime cette question).
 4. Relancer l'application : `docker compose up -d application`.
 
-La restauration se fait en une seule transaction : en cas d'échec, aucune donnée partielle n'est écrite. L'option `--logos` ne s'utilise pas avec `BASE_CIBLE`.
+La restauration se fait en une seule transaction : en cas d'échec, aucune donnée partielle n'est écrite. Les options `--logos` et `--images` ne s'utilisent pas avec `BASE_CIBLE`.
 
 ## Vérifier que ça marche (scénario 12)
 
     bash backend/scripts/sauvegarde/verifier-restauration.sh
 
-Le test ne touche jamais à la vraie base. Il sauvegarde, restaure dans une base vide temporaire, puis compare, table par table, le nombre de lignes et une empreinte du contenu. La base et le dossier temporaires sont supprimés à la fin, même en cas d'échec.
+Le test ne touche jamais à la vraie base. Il sauvegarde, restaure dans une base vide temporaire, puis compare, table par table, le nombre de lignes et une empreinte du contenu. Il compare aussi le nombre de fichiers des archives (logos et images des produits) avec celui des volumes. La base et le dossier temporaires sont supprimés à la fin, même en cas d'échec.
 
 - Code 0 : tout est identique (✓).
 - Code 1 : échec (✗), lire le message.

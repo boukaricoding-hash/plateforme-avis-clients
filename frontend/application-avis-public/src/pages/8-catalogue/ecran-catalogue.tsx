@@ -1,4 +1,3 @@
-import { BarrePanier } from '../../composants/commerce/barre-panier'
 import { BarreRecherche } from '../../composants/commerce/barre-recherche'
 import { CarrouselMisesEnAvant } from '../../composants/commerce/carrousel-mises-en-avant'
 import { CarteProduit } from '../../composants/commerce/carte-produit'
@@ -60,7 +59,7 @@ function CartesEnAttente() {
 // grille de produits sur deux colonnes, pages.
 // Le carrousel se cache pendant une recherche (les resultats restent en haut de l'ecran) ;
 // les rubriques restent visibles : on voit toujours celle qui est choisie.
-// Le panier se remplit ici avec le bouton « + » ; la barre du bas ouvre le panier.
+// Le panier se remplit ici avec le bouton « + » ; l'icone du haut ouvre le panier.
 // Au premier chargement sans reseau (ou catalogue inactif), on affiche la page d'erreur avec « Reessayer ».
 // Si une erreur arrive apres, les produits deja affiches restent et un message avec « Reessayer » s'ajoute.
 export function EcranCatalogue({
@@ -202,12 +201,6 @@ export function EcranCatalogue({
           />
         )}
       </main>
-
-      <BarrePanier
-        nombreArticles={panier.nombreArticles}
-        total={panier.total}
-        ouvrir={ouvrirPanier}
-      />
     </div>
   )
 }

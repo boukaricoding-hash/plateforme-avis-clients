@@ -95,6 +95,8 @@ export function EcranCatalogue({
         organisation={donnees.organisation}
         pointContact={donnees.point_contact}
         retour={retour}
+        nombreArticles={panier.nombreArticles}
+        ouvrirPanier={ouvrirPanier}
       />
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pb-6 pt-4">

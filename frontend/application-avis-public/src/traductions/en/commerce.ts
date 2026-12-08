@@ -32,6 +32,14 @@ export const enCommerce: TextesCommerce = {
     pagePrecedente: 'Previous',
     pageSuivante: 'Next',
     pageSur: 'Page {page} of {pages}',
+    // Page catalogue en rayons (un slider par categorie)
+    accueilTitre: 'Welcome to {nom}',
+    accueilSousTitre: 'Browse our products and add what you like to your basket.',
+    produitsDansRayon: 'Products: {nombre}',
+    voirTout: 'See all',
+    voirToutRayon: 'See all products: {nom}',
+    resteADecouvrir: '{nombre} more to discover',
+    resultatsTitre: 'Results',
     // Produit
     enRupture: 'Out of stock',
     dansLePanier: 'In your basket: {quantite}',

@@ -184,7 +184,7 @@ export function CarrouselMisesEnAvant({ produits, ouvrir }: Proprietes) {
               role="group"
               aria-roledescription="slide"
               aria-label={t('commerce.carrousel.diapositive', { numero: index + 1, total: nombre })}
-              className="relative aspect-[4/3] w-full shrink-0 snap-center overflow-hidden rounded-[var(--rayon-xl)] bg-principale-fonce"
+              className="relative aspect-[16/9] w-full shrink-0 snap-center overflow-hidden rounded-[var(--rayon-xl)] bg-principale-fonce"
             >
               <button
                 type="button"

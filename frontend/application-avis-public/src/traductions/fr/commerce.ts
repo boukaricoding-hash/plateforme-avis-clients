@@ -75,6 +75,19 @@ export const frCommerce = {
     clientAnonyme: 'Un client',
     noteSurCinq: '{note} sur 5',
     nombreAvis: '{nombre} avis',
+    // Mises en avant : carrousel et rubriques sous la barre de recherche
+    carrousel: {
+      titre: 'Produits mis en avant',
+      diapositive: 'Produit {numero} sur {total}',
+      allerA: 'Aller au produit {numero} sur {total}',
+      position: 'Produit {numero} sur {total}',
+    },
+    rubriques: {
+      titre: 'Rubriques',
+      NOUVEAUTE: 'Nouveautés',
+      COUP_DE_COEUR: 'Coups de cœur',
+      A_DECOUVRIR: 'À découvrir',
+    },
   },
   commandeEnvoyee: {
     titre: 'Commande envoyée',

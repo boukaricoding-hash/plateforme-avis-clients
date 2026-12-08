@@ -62,6 +62,10 @@ export const enCommerce: TextesCommerce = {
     nomOuTable: 'Your name or table number',
     nomOuTablePlaceholder: 'E.g. Table 5',
     nomOuTableAide: 'So that your order can be found easily.',
+    // Shop QR code: no tables, only the name is asked
+    nomBoutique: 'Your name',
+    nomBoutiquePlaceholder: 'E.g. Awa',
+    nomBoutiqueAide: 'So that your order can be found easily.',
     remarque: 'Note (optional)',
     remarquePlaceholder: 'E.g. no onions',
     total: 'Total',

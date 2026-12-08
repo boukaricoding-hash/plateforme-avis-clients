@@ -145,6 +145,23 @@ export const catalogueFr = {
     erreurOrdre: 'Le changement d’ordre a échoué. Merci de réessayer.',
     erreurRetrait: 'Le retrait de l’image a échoué. Merci de réessayer.',
   },
+  // QR de la boutique (carte de la page Catalogue)
+  qrBoutique: {
+    titre: 'QR de la boutique',
+    aide: 'Un seul QR pour toute votre boutique, sans numéro de table. Vos clients le scannent pour donner leur avis ou voir le catalogue.',
+    site: 'Site',
+    chargement: 'Chargement du QR de la boutique…',
+    aucunSite: 'Aucun site actif pour le moment. Créez d’abord un site pour générer le QR.',
+    generer: 'Générer le QR de la boutique',
+    generation: 'Génération en cours…',
+    desactive: 'Le QR de la boutique est désactivé ou révoqué. Réactivez-le depuis l’écran des QR codes.',
+    apercu: 'QR code de la boutique',
+    copier: 'Copier le lien',
+    ouvrir: 'Ouvrir le lien',
+    copie: 'Lien copié.',
+    erreurCopie: 'La copie a échoué. Utilisez plutôt « Ouvrir le lien ».',
+    erreur: 'Impossible de charger le QR de la boutique. Merci de réessayer.',
+  },
   apercu: {
     titre: 'Aperçu',
     aide: 'Voici comment le produit apparaît pour le client.',

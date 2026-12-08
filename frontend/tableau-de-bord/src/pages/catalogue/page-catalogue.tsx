@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router'
+import { CarteQrBoutique } from '../../composants-catalogue/carte-qr-boutique'
 import { FormulaireCategorie } from '../../composants-catalogue/formulaire-categorie'
 import { FormulaireProduit } from '../../composants-catalogue/formulaire-produit'
 import { ListeCategories } from '../../composants-catalogue/liste-categories'
@@ -103,6 +104,8 @@ export function PageCatalogue() {
           {peutModifier ? t('catalogue.page.sousTitre') : t('catalogue.page.sousTitreGestionnaire')}
         </p>
       </header>
+
+      <CarteQrBoutique />
 
       {categories.chargement && listeCategories === null && (
         <p role="status" className="m-0 text-sm text-texte-secondaire">

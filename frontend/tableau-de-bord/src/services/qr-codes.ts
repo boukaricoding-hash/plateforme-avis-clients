@@ -27,6 +27,16 @@ export async function listerStatistiquesQr(siteId?: string): Promise<Statistique
   return reponse.statistiques
 }
 
+// GET /points-contact/:id/lien : adresse publique du QR (PUBLIC_BASE_URL/q/{code}).
+// L'ouvrir fait la meme chose que scanner le QR. Erreur 404 si le point n'existe pas dans
+// l'organisation (ou hors du perimetre du Gestionnaire).
+export async function lireLienQr(pointContactId: string): Promise<string> {
+  const reponse = await appeler<{ lien: string }>(
+    `/points-contact/${encodeURIComponent(pointContactId)}/lien`,
+  )
+  return reponse.lien
+}
+
 // POST /points-contact/:id/revoquer : sans ou avec regenerer = false, le QR est seulement revoque
 // (le chevalet imprime affiche "QR code desactive") ; avec regenerer = true, un nouveau code
 // remplace l'ancien (le chevalet imprime n'est plus reconnu). L'historique des avis est conserve.

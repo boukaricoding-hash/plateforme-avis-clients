@@ -150,14 +150,14 @@ export async function envoyerRappelsCommandes(maintenant: Date = new Date()): Pr
 }
 
 // Un passage. Une panne est ecrite dans le terminal et n'arrete jamais le serveur.
-export async function executerRappelsCommandes(): Promise<void> {
+export async function executerRappelsCommandes(maintenant: Date = new Date()): Promise<void> {
   if (enCours) {
     return;
   }
   enCours = true;
 
   try {
-    const nombre = await envoyerRappelsCommandes();
+    const nombre = await envoyerRappelsCommandes(maintenant);
     if (nombre > 0) {
       console.log("Rappels de commandes : " + nombre + " commande(s) relancee(s).");
     }

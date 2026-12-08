@@ -9,6 +9,7 @@ import { genererChevaletPdf, genererPlancheA4Pdf } from "../services/chevalet";
 import { adresseDuQr, genererQrPng, genererQrSvg } from "../services/qr";
 import {
   LIMITE_PLANCHE,
+  lireLienPoint,
   lireOrganisationPourChevalet,
   lirePointPourQr,
   listerPointsPourPlanche,
@@ -99,6 +100,27 @@ export async function telechargerLeQr(req: Request, res: Response): Promise<void
       logo: organisation.logo,
     });
     envoyerFichier(res, pdf, "application/pdf", "chevalet-" + nomDeFichier(point.nom) + "-" + taille.toLowerCase() + ".pdf");
+  } catch (erreur) {
+    repondreErreurServeur(res, erreur);
+  }
+}
+
+// GET /points-contact/:id/lien
+// Renvoie le lien du QR code : l'ouvrir fait la meme chose que scanner le QR.
+export async function lireLeLien(req: Request, res: Response): Promise<void> {
+  const ctx = contexte(req);
+  if (!ctx) return repondreNonConnecte(res);
+
+  const identifiant = schemaIdPointContact.safeParse(req.params);
+  if (!identifiant.success) return repondreDonneesInvalides(res, identifiant.error);
+
+  try {
+    const perimetre = await sitesAutorises(ctx.utilisateur);
+    const lien = await lireLienPoint(ctx.organisationId, perimetre, identifiant.data.id);
+    if (lien === null) return repondreNonTrouve(res, "Point de contact introuvable.");
+
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).json({ lien });
   } catch (erreur) {
     repondreErreurServeur(res, erreur);
   }

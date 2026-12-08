@@ -42,6 +42,12 @@ export type CategorieCatalogue = {
   nom: string
 }
 
+// Rubriques de mise en avant choisies par le commercant (les memes que le backend).
+// Un produit n'en a qu'une ; null = produit non mis en avant.
+export const MISES_EN_AVANT = ['NOUVEAUTE', 'COUP_DE_COEUR', 'A_DECOUVRIR'] as const
+
+export type MiseEnAvant = (typeof MISES_EN_AVANT)[number]
+
 export type ProduitPublic = {
   id: string
   categorie_id: string
@@ -51,6 +57,7 @@ export type ProduitPublic = {
   prix: number
   // Un produit en rupture reste visible, mais ne peut pas etre commande.
   en_rupture: boolean
+  mise_en_avant: MiseEnAvant | null
   images: ImageProduit[]
 }
 
@@ -71,15 +78,20 @@ export type ReponseCatalogue = {
   }
   // Seulement les categories qui ont au moins un produit visible.
   categories: CategorieCatalogue[]
+  // Produits mis en avant (carrousel et rubriques) : 8 au plus par rubrique, sans tenir compte
+  // de la recherche, de la categorie ni de la page en cours. Vide = rien n'est mis en avant.
+  mises_en_avant: ProduitPublic[]
   produits: ProduitPublic[]
   pagination: PaginationCatalogue
 }
 
-// Filtres de la lecture du catalogue : ?q=...&categorie_id=...&page=1&limite=20
+// Filtres de la lecture du catalogue : ?q=...&categorie_id=...&mise_en_avant=NOUVEAUTE&page=1&limite=20
 export type FiltresCatalogue = {
   // Texte cherche dans le nom et la description (sans tenir compte des accents ni des majuscules).
   q?: string
   categorie_id?: string
+  // Seuls les produits de cette rubrique sont listes.
+  mise_en_avant?: MiseEnAvant
   page?: number
   limite?: number
 }

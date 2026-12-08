@@ -95,6 +95,9 @@ export const catalogueFr = {
     description: 'Description',
     facultatif: '(facultatif)',
     compteurDescription: '{nombre} sur {maximum} caractères',
+    miseEnAvant: 'Mise en avant',
+    miseEnAvantAucune: 'Aucune',
+    miseEnAvantAide: 'Le produit apparaît dans cette rubrique en haut de votre catalogue.',
     visible: 'Visible par les clients',
     enRupture: 'En rupture',
     enregistrement: 'Enregistrement…',
@@ -115,6 +118,12 @@ export const catalogueFr = {
     erreurDroits: 'Vous n’avez pas le droit de modifier les produits.',
     erreurIntrouvable: 'Ce produit n’existe plus. Actualisez la page.',
     erreur: 'Enregistrement impossible pour le moment. Merci de réessayer.',
+  },
+  // Rubriques de mise en avant (formulaire et carte produit)
+  rubriques: {
+    NOUVEAUTE: 'Nouveauté',
+    COUP_DE_COEUR: 'Coup de cœur',
+    A_DECOUVRIR: 'À découvrir',
   },
   images: {
     titre: 'Images',

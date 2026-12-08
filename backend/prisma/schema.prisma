@@ -63,6 +63,13 @@ enum MotifAlerte {
   RAPPEL_DEMANDE
 }
 
+// Rubrique de mise en avant d'un produit (choisie par le commercant)
+enum MiseEnAvant {
+  NOUVEAUTE
+  COUP_DE_COEUR
+  A_DECOUVRIR
+}
+
 enum StatutCommande {
   NOUVELLE
   EN_PREPARATION
@@ -451,6 +458,7 @@ model Produit {
   prix            Int
   actif           Boolean   @default(true)
   en_rupture      Boolean   @default(false)
+  mise_en_avant   MiseEnAvant?
   ordre           Int       @default(0)
   cree_le         DateTime  @default(now())
   modifie_le      DateTime  @updatedAt
@@ -463,6 +471,7 @@ model Produit {
   avis            Avis[]
 
   @@index([organisation_id, categorie_id])
+  @@index([organisation_id, mise_en_avant])
   @@index([categorie_id])
   @@map("produit")
 }

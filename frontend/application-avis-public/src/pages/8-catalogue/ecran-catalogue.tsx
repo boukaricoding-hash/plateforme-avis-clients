@@ -1,8 +1,10 @@
 import { BarrePanier } from '../../composants/commerce/barre-panier'
 import { BarreRecherche } from '../../composants/commerce/barre-recherche'
+import { CarrouselMisesEnAvant } from '../../composants/commerce/carrousel-mises-en-avant'
 import { CarteProduit } from '../../composants/commerce/carte-produit'
 import { EnteteCommerce } from '../../composants/commerce/entete-commerce'
 import { FiltresCategories } from '../../composants/commerce/filtres-categories'
+import { OngletsMisesEnAvant } from '../../composants/commerce/onglets-mises-en-avant'
 import { PaginationCatalogue } from '../../composants/commerce/pagination-catalogue'
 import { utiliserCatalogue } from '../../hooks/utiliser-catalogue'
 import { utiliserLangue } from '../../hooks/utiliser-langue'
@@ -54,7 +56,10 @@ function CartesEnAttente() {
   )
 }
 
-// Ecran du catalogue : recherche, categories, grille de produits sur deux colonnes, pages.
+// Ecran du catalogue : recherche, carrousel des mises en avant, rubriques, categories,
+// grille de produits sur deux colonnes, pages.
+// Le carrousel se cache pendant une recherche (les resultats restent en haut de l'ecran) ;
+// les rubriques restent visibles : on voit toujours celle qui est choisie.
 // Le panier se remplit ici avec le bouton « + » ; la barre du bas ouvre le panier.
 // Au premier chargement sans reseau (ou catalogue inactif), on affiche la page d'erreur avec « Reessayer ».
 // Si une erreur arrive apres, les produits deja affiches restent et un message avec « Reessayer » s'ajoute.
@@ -81,6 +86,7 @@ export function EcranCatalogue({
   function effacerFiltres() {
     catalogue.effacerRecherche()
     catalogue.choisirCategorie(null)
+    catalogue.choisirRubrique(null)
   }
 
   return (
@@ -99,6 +105,18 @@ export function EcranCatalogue({
           changer={catalogue.changerRecherche}
           effacer={catalogue.effacerRecherche}
         />
+
+        {lu !== null && lu.mises_en_avant.length > 0 && catalogue.texteRecherche.trim() === '' && (
+          <CarrouselMisesEnAvant produits={lu.mises_en_avant} ouvrir={ouvrirProduit} />
+        )}
+
+        {lu !== null && (
+          <OngletsMisesEnAvant
+            produits={lu.mises_en_avant}
+            rubrique={catalogue.rubrique}
+            choisir={catalogue.choisirRubrique}
+          />
+        )}
 
         {lu !== null && (
           <FiltresCategories

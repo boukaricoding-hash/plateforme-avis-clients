@@ -77,6 +77,19 @@ export const enCommerce: TextesCommerce = {
     clientAnonyme: 'A customer',
     noteSurCinq: '{note} out of 5',
     nombreAvis: 'Reviews: {nombre}',
+    // Featured products: carousel and sections under the search bar
+    carrousel: {
+      titre: 'Featured products',
+      diapositive: 'Product {numero} of {total}',
+      allerA: 'Go to product {numero} of {total}',
+      position: 'Product {numero} of {total}',
+    },
+    rubriques: {
+      titre: 'Sections',
+      NOUVEAUTE: 'New arrivals',
+      COUP_DE_COEUR: 'Favourites',
+      A_DECOUVRIR: 'Discover',
+    },
   },
   commandeEnvoyee: {
     titre: 'Order sent',

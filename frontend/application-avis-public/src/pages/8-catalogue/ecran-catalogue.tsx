@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { BarreRecherche } from '../../composants/commerce/barre-recherche'
 import { CarrouselMisesEnAvant } from '../../composants/commerce/carrousel-mises-en-avant'
 import { CarteProduit } from '../../composants/commerce/carte-produit'
@@ -57,6 +58,8 @@ function CartesEnAttente() {
 
 // Ecran du catalogue : recherche, carrousel des mises en avant, rubriques, categories,
 // grille de produits sur deux colonnes, pages.
+// La recherche est repliee au depart : la loupe de l'entete la deplie (le contenu est pousse vers le bas)
+// et la referme. En la fermant, la recherche est videe, donc le carrousel reprend sa place.
 // Le carrousel se cache pendant une recherche (les resultats restent en haut de l'ecran) ;
 // les rubriques restent visibles : on voit toujours celle qui est choisie.
 // Le panier se remplit ici avec le bouton « + » ; l'icone du haut ouvre le panier.
@@ -72,6 +75,8 @@ export function EcranCatalogue({
 }: Proprietes) {
   const { t } = utiliserLangue()
   const catalogue = utiliserCatalogue(code)
+  // true = la ligne de recherche est depliee.
+  const [rechercheOuverte, setRechercheOuverte] = useState(false)
 
   if (catalogue.erreur !== null && catalogue.donnees === null) {
     return <EcranErreur erreur={catalogue.erreur} reessayer={catalogue.recharger} />
@@ -81,6 +86,14 @@ export function EcranCatalogue({
   const produits: ProduitPublic[] = lu === null ? [] : lu.produits
   // Aucun produit a montrer, et la reponse correspond bien aux choix du client.
   const aucunProduit = lu !== null && !catalogue.enChargement && produits.length === 0
+
+  // Premier clic sur la loupe : on deplie la recherche. Deuxieme clic : on la referme et on la vide.
+  function basculerRecherche() {
+    if (rechercheOuverte) {
+      catalogue.effacerRecherche()
+    }
+    setRechercheOuverte(!rechercheOuverte)
+  }
 
   function effacerFiltres() {
     catalogue.effacerRecherche()
@@ -96,6 +109,8 @@ export function EcranCatalogue({
         retour={retour}
         nombreArticles={panier.nombreArticles}
         ouvrirPanier={ouvrirPanier}
+        basculerRecherche={basculerRecherche}
+        rechercheOuverte={rechercheOuverte}
       />
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pb-6 pt-4">
@@ -105,6 +120,7 @@ export function EcranCatalogue({
           valeur={catalogue.texteRecherche}
           changer={catalogue.changerRecherche}
           effacer={catalogue.effacerRecherche}
+          ouverte={rechercheOuverte}
         />
 
         {lu !== null && lu.mises_en_avant.length > 0 && catalogue.texteRecherche.trim() === '' && (

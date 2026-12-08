@@ -95,6 +95,9 @@ export const catalogueEn = {
     description: 'Description',
     facultatif: '(optional)',
     compteurDescription: '{nombre} of {maximum} characters',
+    miseEnAvant: 'Highlight',
+    miseEnAvantAucune: 'None',
+    miseEnAvantAide: 'The product appears in this section at the top of your catalogue.',
     visible: 'Visible to customers',
     enRupture: 'Out of stock',
     enregistrement: 'Saving…',
@@ -115,6 +118,12 @@ export const catalogueEn = {
     erreurDroits: 'You are not allowed to change products.',
     erreurIntrouvable: 'This product no longer exists. Refresh the page.',
     erreur: 'Unable to save right now. Please try again.',
+  },
+  // Rubriques de mise en avant (formulaire et carte produit)
+  rubriques: {
+    NOUVEAUTE: 'New',
+    COUP_DE_COEUR: 'Favourite',
+    A_DECOUVRIR: 'Worth discovering',
   },
   images: {
     titre: 'Images',

@@ -15,10 +15,16 @@ type Proprietes = {
   choisir: (rubrique: MiseEnAvant | null) => void
 }
 
-const BASE_ONGLET =
-  'flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-[var(--rayon-lg)] border px-2 py-2 text-center text-sm font-semibold leading-4 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale'
-const ONGLET_CHOISI = 'border-principale-fonce bg-principale-fonce text-texte-sur-principale'
-const ONGLET_LIBRE = 'border-bordure-forte bg-surface text-texte hover:bg-surface-douce/60'
+// Bords dechires, en haut et en bas du morceau de papier.
+const PAPIER_DECHIRE =
+  'polygon(0 7%, 8% 2%, 17% 8%, 27% 1%, 38% 6%, 49% 0, 59% 7%, 70% 2%, 81% 8%, 91% 1%, 100% 6%, 98% 50%, 100% 93%, 92% 99%, 83% 92%, 72% 98%, 62% 93%, 51% 100%, 40% 93%, 30% 99%, 19% 92%, 9% 98%, 0 93%, 2% 50%)'
+
+// Couleurs et legere inclinaison de chaque rubrique : fond clair libre, couleur foncee choisie.
+const STYLES: Record<MiseEnAvant, { clair: string; fonce: string; penche: string }> = {
+  NOUVEAUTE: { clair: '#fcedc4', fonce: '#8f6420', penche: '-rotate-3' },
+  COUP_DE_COEUR: { clair: '#fadde4', fonce: '#a24560', penche: 'rotate-2' },
+  A_DECOUVRIR: { clair: '#dff0dc', fonce: '#3f7a45', penche: '-rotate-2' },
+}
 
 // Petites icones des trois rubriques (decoratives : le texte est toujours ecrit a cote).
 function IconeRubrique({ rubrique }: { rubrique: MiseEnAvant }) {
@@ -62,7 +68,8 @@ function IconeRubrique({ rubrique }: { rubrique: MiseEnAvant }) {
 // - seules les rubriques qui ont au moins un produit mis en avant s'affichent ;
 // - un clic choisit la rubrique : la liste des produits en dessous n'affiche plus que ses produits ;
 //   un second clic sur la meme rubrique la retire et la liste complete revient ;
-// - la rubrique choisie est remplie de la couleur principale, et son etat est aussi donne aux
+// - chaque rubrique est un petit morceau de papier dechire, sans bordure ;
+// - la rubrique choisie se redresse et prend sa couleur foncee, et son etat est aussi donne aux
 //   lecteurs d'ecran (aria-pressed) : la couleur seule ne suffit pas.
 // Rien ne s'affiche quand aucune rubrique n'a de produit.
 export function OngletsMisesEnAvant({ produits, rubrique, choisir }: Proprietes) {
@@ -76,19 +83,32 @@ export function OngletsMisesEnAvant({ produits, rubrique, choisir }: Proprietes)
   }
 
   return (
-    <div role="group" aria-label={t('commerce.rubriques.titre')} className="flex gap-2">
-      {disponibles.map((disponible) => (
-        <button
-          key={disponible}
-          type="button"
-          aria-pressed={rubrique === disponible}
-          onClick={() => choisir(disponible)}
-          className={`${BASE_ONGLET} ${rubrique === disponible ? ONGLET_CHOISI : ONGLET_LIBRE}`}
-        >
-          <IconeRubrique rubrique={disponible} />
-          {t(`commerce.rubriques.${disponible}`)}
-        </button>
-      ))}
+    <div role="group" aria-label={t('commerce.rubriques.titre')} className="flex justify-center gap-3">
+      {disponibles.map((disponible) => {
+        const choisie = rubrique === disponible
+        const style = STYLES[disponible]
+        return (
+          <button
+            key={disponible}
+            type="button"
+            aria-pressed={choisie}
+            onClick={() => choisir(disponible)}
+            className={`w-24 drop-shadow-sm transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale ${choisie ? 'scale-105' : style.penche}`}
+          >
+            <span
+              style={{
+                clipPath: PAPIER_DECHIRE,
+                backgroundColor: choisie ? style.fonce : style.clair,
+                color: choisie ? '#ffffff' : style.fonce,
+              }}
+              className="flex h-18 flex-col items-center justify-center gap-1 px-1 text-center text-xs font-bold leading-3.5"
+            >
+              <IconeRubrique rubrique={disponible} />
+              {t(`commerce.rubriques.${disponible}`)}
+            </span>
+          </button>
+        )
+      })}
     </div>
   )
 }

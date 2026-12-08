@@ -245,6 +245,8 @@ export function EcranProduit({ code, produitId, donnees, panier, retour, ouvrirP
         organisation={donnees.organisation}
         pointContact={donnees.point_contact}
         retour={retour}
+        nombreArticles={panier.nombreArticles}
+        ouvrirPanier={ouvrirPanier}
       />
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-8 pt-4">

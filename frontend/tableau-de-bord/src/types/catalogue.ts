@@ -12,6 +12,7 @@
 // - POST   /produits/:id/images                 : 201 { image } (fichier dans le champ "image")
 // - PUT    /produits/:id/images/ordre           : { images }
 // - DELETE /produits/:id/images/:image_id       : { id }
+// Chaque produit a une rubrique de mise en avant facultative (mise_en_avant), choisie par le Responsable.
 // Une valeur null venant de l'API veut dire "pas de donnee" : ne jamais l'afficher comme 0.
 // Le Gestionnaire peut seulement lire (GET) ; le Responsable fait tout.
 
@@ -28,6 +29,14 @@ export const PRIX_MAX = 10_000_000
 export const TAILLE_MAX_IMAGE_PRODUIT = 5 * 1024 * 1024
 export const IMAGES_MAX_PAR_PRODUIT = 10
 export const TYPES_IMAGE_PRODUIT_ACCEPTES = ['image/png', 'image/jpeg', 'image/webp']
+
+// ------------------------------------------------------------
+// Rubriques de mise en avant (les memes que l'enum MiseEnAvant du backend)
+// ------------------------------------------------------------
+
+export const MISES_EN_AVANT = ['NOUVEAUTE', 'COUP_DE_COEUR', 'A_DECOUVRIR'] as const
+
+export type MiseEnAvant = (typeof MISES_EN_AVANT)[number]
 
 // ------------------------------------------------------------
 // Categories
@@ -115,6 +124,8 @@ export type Produit = {
   actif: boolean
   // true = produit visible mais impossible a commander.
   en_rupture: boolean
+  // null = produit non mis en avant.
+  mise_en_avant: MiseEnAvant | null
   ordre: number
   cree_le: string
   // Deja rangees dans l'ordre choisi par le responsable.
@@ -143,11 +154,12 @@ export type CorpsCreationProduit = {
   prix: number
   actif?: boolean
   en_rupture?: boolean
+  mise_en_avant?: MiseEnAvant | null
   ordre?: number
 }
 
 // Modification : au moins un champ. Changer categorie_id deplace le produit.
-// description: null efface la description.
+// description: null efface la description ; mise_en_avant: null retire la mise en avant.
 export type CorpsModificationProduit = {
   categorie_id?: string
   nom?: string
@@ -155,6 +167,7 @@ export type CorpsModificationProduit = {
   prix?: number
   actif?: boolean
   en_rupture?: boolean
+  mise_en_avant?: MiseEnAvant | null
   ordre?: number
 }
 

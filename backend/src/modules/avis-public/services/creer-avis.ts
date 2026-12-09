@@ -1,6 +1,7 @@
 import { prisma } from "../../../configuration/base-de-donnees";
 import type { CorpsAvis } from "../validations/avis";
 import type { ContexteEnvoiAvis, QuestionPourEnvoi } from "./questionnaire-public";
+import { verifierNotesProduits } from "./verifier-notes-produits";
 
 export type ErreurChamp = { champ: string; message: string };
 
@@ -257,6 +258,13 @@ export async function creerAvis(
     return { etat: "invalide", erreurs };
   }
 
+  // 2 bis. Produits notes : verifies avant toute ecriture (jeton de commande, produit de la commande).
+  // Un seul produit refuse et rien n'est enregistre, pas meme l'avis.
+  const notesProduits = await verifierNotesProduits(contexte.organisation_id, corps);
+  if (notesProduits.etat === "invalide") {
+    return { etat: "invalide", erreurs: notesProduits.erreurs };
+  }
+
   // 3. Calculs.
   const noteGlobale =
     notesSur5.length > 0
@@ -295,6 +303,7 @@ export async function creerAvis(
         cle_idempotence: cle,
         empreinte,
         reponses: { create: aEnregistrer },
+        notes_produits: { create: notesProduits.notes },
       },
       select: { id: true },
     });

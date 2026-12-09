@@ -159,6 +159,7 @@ model Organisation {
   images_produits     ImageProduit[]
   commandes           Commande[]
   commandes_lignes    CommandeLigne[]
+  avis_produits       AvisProduit[]
   commandes_suivis    CommandeSuivi[]
 
   @@index([secteur_id])
@@ -393,6 +394,7 @@ model Avis {
   reponses      Reponse[]
   suivis        AvisSuivi[]
   alerte        Alerte?
+  notes_produits AvisProduit[]
   notifications Notification[]
 
   @@unique([commande_id, produit_id])
@@ -406,6 +408,31 @@ model Avis {
   @@index([organisation_id, publie_le])
   @@index([publie_par_id])
   @@map("avis")
+}
+
+// Note donnee a un produit precis (plat, article, soin...) a l'etape "Que souhaitez-vous noter ?"
+// du questionnaire. Une ligne n'existe que si le produit figure dans la commande du client :
+// le serveur verifie le jeton de suivi de cette commande avant d'ecrire.
+// Table separee de `avis` : la note d'un produit ne change ni le CSAT ni le NPS du tableau de bord.
+model AvisProduit {
+  id              String   @id @default(uuid()) @db.Uuid
+  organisation_id String   @db.Uuid
+  avis_id         String   @db.Uuid
+  commande_id     String   @db.Uuid
+  produit_id      String   @db.Uuid
+  note            Int
+  cree_le         DateTime @default(now())
+
+  organisation Organisation @relation(fields: [organisation_id], references: [id])
+  avis         Avis         @relation(fields: [avis_id], references: [id])
+  commande     Commande     @relation(fields: [commande_id], references: [id])
+  produit      Produit      @relation(fields: [produit_id], references: [id])
+
+  @@unique([avis_id, produit_id])
+  @@unique([commande_id, produit_id])
+  @@index([produit_id])
+  @@index([organisation_id])
+  @@map("avis_produit")
 }
 
 model Reponse {
@@ -469,6 +496,7 @@ model Produit {
   images          ImageProduit[]
   lignes_commande CommandeLigne[]
   avis            Avis[]
+  avis_produits   AvisProduit[]
 
   @@index([organisation_id, categorie_id])
   @@index([organisation_id, mise_en_avant])
@@ -521,6 +549,7 @@ model Commande {
   point_contact PointContact?   @relation(fields: [point_contact_id], references: [id])
   lignes        CommandeLigne[]
   suivis        CommandeSuivi[]
+  avis_produits AvisProduit[]
   avis          Avis[]
   notifications Notification[]
 

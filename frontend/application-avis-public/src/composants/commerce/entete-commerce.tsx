@@ -84,6 +84,7 @@ function LogoOrganisation({ organisation }: { organisation: Proprietes['organisa
 // A gauche : le logo, le nom de l'organisation et le point de contact (« Table 12 »).
 // Le retour n'est plus ici : c'est un bouton flottant en bas de l'ecran (bouton-retour-flottant.tsx).
 // A droite : la loupe et l'icone du panier (si besoin), puis le bouton de langue. Respecte la zone sure du telephone (encoche).
+// Quand un article est ajoute au panier, l'icone fait un petit rebond et le rond du nombre apparait en grossissant.
 export function EnteteCommerce({
   organisation,
   pointContact,
@@ -93,6 +94,17 @@ export function EnteteCommerce({
   rechercheOuverte = false,
 }: Proprietes) {
   const { t } = utiliserLangue()
+
+  // Compte les ajouts au panier vus depuis l'affichage de l'entete : a chaque ajout, l'icone rejoue son rebond.
+  // Un nombre deja la a l'ouverture de l'ecran ne declenche aucun mouvement.
+  const [dernierNombre, setDernierNombre] = useState(nombreArticles)
+  const [ajouts, setAjouts] = useState(0)
+  if (nombreArticles !== dernierNombre) {
+    setDernierNombre(nombreArticles)
+    if (nombreArticles > dernierNombre) {
+      setAjouts(ajouts + 1)
+    }
+  }
 
   return (
     <header className="sticky top-0 z-20 border-b border-bordure bg-fond/95 backdrop-blur">
@@ -129,15 +141,21 @@ export function EnteteCommerce({
               onClick={ouvrirPanier}
               className="relative flex h-11 w-11 items-center justify-center rounded-[var(--rayon-sm)] text-texte transition hover:bg-surface/60 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale"
             >
-              <IconePanier />
+              <span
+                key={ajouts}
+                className={`flex ${ajouts > 0 ? 'animate-rebond motion-reduce:animate-none' : ''}`}
+              >
+                <IconePanier />
+              </span>
               <span className="sr-only">
                 {t('commerce.voirPanier')}
                 {nombreArticles > 0 && t('commerce.nombreArticles', { nombre: nombreArticles })}
               </span>
               {nombreArticles > 0 && (
                 <span
+                  key={nombreArticles}
                   aria-hidden="true"
-                  className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-principale-fonce px-1 text-xs font-bold text-texte-sur-principale"
+                  className={`absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-principale-fonce px-1 text-xs font-bold text-texte-sur-principale ${ajouts > 0 ? 'animate-logo motion-reduce:animate-none' : ''}`}
                 >
                   {nombreArticles}
                 </span>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BlocAvisProduit } from '../../composants/commerce/bloc-avis-produit'
 import { BoutonRetourFlottant } from '../../composants/commerce/bouton-retour-flottant'
 import { EnteteCommerce } from '../../composants/commerce/entete-commerce'
 import { SelecteurQuantite } from '../../composants/commerce/selecteur-quantite'
@@ -283,6 +284,10 @@ export function EcranProduit({ code, produitId, donnees, panier, retour, ouvrirP
 
         {etat.statut === 'pret' && (
           <FicheProduit key={etat.produit.id} produit={etat.produit} panier={panier} retour={retour} />
+        )}
+
+        {etat.statut === 'pret' && (
+          <BlocAvisProduit key={etat.produit.id} code={code} produitId={etat.produit.id} />
         )}
       </main>
 

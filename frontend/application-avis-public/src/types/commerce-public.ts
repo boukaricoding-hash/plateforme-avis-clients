@@ -5,6 +5,7 @@
 // - GET  /api/v1/public/q/{code}/catalogue/produits/{id}       : la fiche d'un produit
 // - POST /api/v1/public/q/{code}/commandes                     : l'envoi d'une commande
 // - GET  /api/v1/public/q/{code}/avis-publics                  : note moyenne et commentaires publies
+// - GET  /api/v1/public/q/{code}/catalogue/produits/{id}/avis : note et commentaires publies d'un produit
 // Les dates arrivent en texte (ISO 8601). Les prix sont des entiers en FCFA.
 
 import type { QuestionnairePublic } from './avis-public'
@@ -59,6 +60,9 @@ export type ProduitPublic = {
   en_rupture: boolean
   mise_en_avant: MiseEnAvant | null
   images: ImageProduit[]
+  // Note moyenne des clients qui ont commande ce produit : null = aucune note, a ne pas afficher comme un 0.
+  note_moyenne: number | null
+  nb_avis: number
 }
 
 export type PaginationCatalogue = {

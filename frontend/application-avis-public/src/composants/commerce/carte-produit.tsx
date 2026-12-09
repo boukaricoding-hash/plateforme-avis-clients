@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { utiliserLangue } from '../../hooks/utiliser-langue'
 import { formaterPrix } from '../../utilitaires/prix'
 import type { ImageProduit, ProduitPublic } from '../../types/commerce-public'
+import { ResumeNote } from './etoiles-note'
 
 type Proprietes = {
   produit: ProduitPublic
@@ -181,6 +182,9 @@ export function CarteProduit({ produit, ouvrir, ajouter, quantiteDansPanier = 0 
           <p className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-texte">
             {produit.nom}
           </p>
+          <div className="flex min-h-5 items-center">
+            <ResumeNote note_moyenne={produit.note_moyenne} nb_avis={produit.nb_avis} />
+          </div>
           <p
             className={`flex min-h-11 items-center text-base font-bold ${peutAjouter ? 'pr-12' : ''} ${produit.en_rupture ? 'text-texte-secondaire' : 'text-principale-fonce'}`}
           >

@@ -88,7 +88,8 @@
 @theme {
   --font-titre: Georgia, "Iowan Old Style", "Palatino Linotype", Charter, serif;
 
-  /* Mouvements : classes animate-monte, animate-logo, animate-trace, animate-halo, animate-sortie.
+  /* Mouvements : classes animate-monte, animate-logo, animate-trace, animate-halo, animate-sortie,
+     animate-saut, animate-rebond, animate-flotte, animate-flotte-inverse.
      A utiliser avec motion-reduce:animate-none pour les personnes qui reduisent les animations. */
 
   /* Un element apparait en montant doucement (fondu + glissement de 16 px). */
@@ -139,6 +140,59 @@
     50% {
       opacity: 1;
       transform: scale(1.12);
+    }
+  }
+
+  /* La mascotte de l'accueil saute une fois, avec deux petits rebonds qui s'eteignent. */
+  --animate-saut: saut 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+  @keyframes saut {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    30% {
+      transform: translateY(-14px);
+    }
+    55% {
+      transform: translateY(0);
+    }
+    72% {
+      transform: translateY(-5px);
+    }
+  }
+
+  /* Petit rebond d'une icone (le panier) quand son nombre change. */
+  --animate-rebond: rebond 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  @keyframes rebond {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.28) rotate(-8deg);
+    }
+    100% {
+      transform: scale(1) rotate(0);
+    }
+  }
+
+  /* Formes du fond d'ambiance : elles derivent tres lentement, aller-retour. Seulement transform : leger. */
+  --animate-flotte: flotte 22s ease-in-out infinite alternate;
+  @keyframes flotte {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(8%, 10%, 0) scale(1.15);
+    }
+  }
+
+  --animate-flotte-inverse: flotte-inverse 26s ease-in-out infinite alternate;
+  @keyframes flotte-inverse {
+    from {
+      transform: translate3d(0, 0, 0) scale(1.1);
+    }
+    to {
+      transform: translate3d(-10%, -8%, 0) scale(1);
     }
   }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BoutonRetourFlottant } from '../../composants/commerce/bouton-retour-flottant'
 import { EnteteCommerce } from '../../composants/commerce/entete-commerce'
 import { SelecteurQuantite } from '../../composants/commerce/selecteur-quantite'
 import { utiliserLangue } from '../../hooks/utiliser-langue'
@@ -15,7 +16,7 @@ type Proprietes = {
   donnees: ReponseQrPublic
   // Panier commun au catalogue, a la fiche produit et a l'ecran du panier.
   panier: ValeurPanier
-  // Retour vers le catalogue (fleche du haut, et apres un ajout au panier).
+  // Retour vers le catalogue (bouton flottant, et apres un ajout au panier).
   retour: () => void
   // Ouvre l'ecran du panier.
   ouvrirPanier: () => void
@@ -230,6 +231,7 @@ function FicheProduit({ produit, panier, retour }: ProprietesFiche) {
 // Produit introuvable (retire depuis) : message simple avec retour au catalogue.
 // Autre erreur (reseau, serveur) : page d'erreur avec « Reessayer ».
 // Apres un ajout, on revient au catalogue : l'icone du panier y montre le nouveau nombre d'articles.
+// Le retour est un bouton flottant en bas a gauche (plus de fleche dans l'entete).
 export function EcranProduit({ code, produitId, donnees, panier, retour, ouvrirPanier }: Proprietes) {
   const { t } = utiliserLangue()
   const { etat, recharger } = utiliserProduit(code, produitId)
@@ -243,7 +245,6 @@ export function EcranProduit({ code, produitId, donnees, panier, retour, ouvrirP
       <EnteteCommerce
         organisation={donnees.organisation}
         pointContact={donnees.point_contact}
-        retour={retour}
         nombreArticles={panier.nombreArticles}
         ouvrirPanier={ouvrirPanier}
       />
@@ -284,6 +285,8 @@ export function EcranProduit({ code, produitId, donnees, panier, retour, ouvrirP
           <FicheProduit key={etat.produit.id} produit={etat.produit} panier={panier} retour={retour} />
         )}
       </main>
+
+      <BoutonRetourFlottant retour={retour} />
     </div>
   )
 }

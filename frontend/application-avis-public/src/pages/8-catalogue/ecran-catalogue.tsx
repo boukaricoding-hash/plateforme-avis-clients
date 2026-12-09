@@ -1,10 +1,14 @@
 import { useState } from 'react'
+import { AccueilCatalogue } from '../../composants/commerce/accueil-catalogue'
+import { Apparition } from '../../composants/commerce/apparition'
 import { BarreRecherche } from '../../composants/commerce/barre-recherche'
 import { BoutonRetourFlottant } from '../../composants/commerce/bouton-retour-flottant'
 import { CarrouselMisesEnAvant } from '../../composants/commerce/carrousel-mises-en-avant'
 import { CarteProduit } from '../../composants/commerce/carte-produit'
 import { EnteteCommerce } from '../../composants/commerce/entete-commerce'
+import { EtatVide } from '../../composants/commerce/etat-vide'
 import { FiltresCategories } from '../../composants/commerce/filtres-categories'
+import { FondAmbiance } from '../../composants/commerce/fond-ambiance'
 import { OngletsMisesEnAvant } from '../../composants/commerce/onglets-mises-en-avant'
 import { PaginationCatalogue } from '../../composants/commerce/pagination-catalogue'
 import { RayonCategorie } from '../../composants/commerce/rayon-categorie'
@@ -36,6 +40,10 @@ type Proprietes = {
 
 // Nombre de cartes grises affichees pendant le tout premier chargement.
 const CARTES_EN_ATTENTE = 6
+
+// Les rayons arrivent l'un apres l'autre : attente entre deux rayons, et plafond pour que la suite ne tarde pas.
+const DELAI_ENTRE_RAYONS_MS = 100
+const RAYONS_ECHELONNES = 3
 
 // Liste vide toujours identique : evite de relancer la lecture des rayons a chaque affichage.
 const AUCUNE_CATEGORIE: CategorieCatalogue[] = []
@@ -92,8 +100,9 @@ function RayonsEnAttente() {
 }
 
 // Ecran du catalogue.
-// Page normale (ni recherche, ni categorie, ni rubrique choisie) : un texte d'accueil, le carrousel des mises en avant,
-// les rubriques, les categories, puis un rayon par categorie (une ligne de cartes qui defile de gauche a droite).
+// Page normale (ni recherche, ni categorie, ni rubrique choisie) : un accueil avec la mascotte sur un fond anime,
+// le carrousel des mises en avant, les rubriques, les categories, puis un rayon par categorie
+// (une ligne de cartes qui defile de gauche a droite). Les rayons apparaissent en fondu, l'un apres l'autre.
 // « Voir tout » d'un rayon, ou une categorie choisie en haut : seulement cette categorie, en grille de deux colonnes.
 // Une recherche ou une rubrique : les resultats en grille, avec les pages.
 // La recherche est repliee au depart : la loupe de l'entete la deplie (le contenu est pousse vers le bas)
@@ -102,6 +111,7 @@ function RayonsEnAttente() {
 // les rubriques restent visibles : on voit toujours celle qui est choisie.
 // Le panier se remplit ici avec le bouton « + » ; l'icone du haut ouvre le panier.
 // Le retour vers l'ecran de choix est un bouton flottant en bas a gauche (seulement si le QR propose les deux modules).
+// Sans produit (catalogue vide, recherche sans resultat), la mascotte accompagne le message.
 // Au premier chargement sans reseau (ou catalogue inactif), on affiche la page d'erreur avec « Reessayer ».
 // Si une erreur arrive apres, les produits deja affiches restent et un message avec « Reessayer » s'ajoute.
 export function EcranCatalogue({
@@ -199,11 +209,9 @@ export function EcranCatalogue({
         />
 
         {pageNormale && lu !== null && (
-          <div className="flex flex-col gap-1">
-            <p className="font-titre text-2xl font-semibold leading-tight text-texte">
-              {t('commerce.accueilTitre', { nom: donnees.organisation.nom })}
-            </p>
-            <p className="text-base text-texte-secondaire">{t('commerce.accueilSousTitre')}</p>
+          <div className="relative isolate">
+            <FondAmbiance />
+            <AccueilCatalogue nom={donnees.organisation.nom} />
           </div>
         )}
 
@@ -249,15 +257,19 @@ export function EcranCatalogue({
 
         {modeRayons && rayons.rayons.length > 0 && (
           <div className="flex flex-col gap-6">
-            {rayons.rayons.map((rayon) => (
-              <RayonCategorie
+            {rayons.rayons.map((rayon, index) => (
+              <Apparition
                 key={rayon.categorie.id}
-                rayon={rayon}
-                ouvrirProduit={ouvrirProduit}
-                quantiteDe={panier.quantiteDe}
-                ajouterAuPanier={ajouterAuPanier}
-                voirTout={voirToutRayon}
-              />
+                delaiMs={Math.min(index, RAYONS_ECHELONNES) * DELAI_ENTRE_RAYONS_MS}
+              >
+                <RayonCategorie
+                  rayon={rayon}
+                  ouvrirProduit={ouvrirProduit}
+                  quantiteDe={panier.quantiteDe}
+                  ajouterAuPanier={ajouterAuPanier}
+                  voirTout={voirToutRayon}
+                />
+              </Apparition>
             ))}
           </div>
         )}
@@ -297,22 +309,16 @@ export function EcranCatalogue({
         )}
 
         {aucunProduit && (
-          <div className="flex flex-col items-center gap-4 py-10 text-center">
-            <p className="text-base text-texte-secondaire">
-              {catalogue.filtreActif || texteTrouve
+          <EtatVide
+            humeur={catalogue.filtreActif || texteTrouve ? 'attentif' : 'triste'}
+            message={
+              catalogue.filtreActif || texteTrouve
                 ? t('commerce.aucunResultat')
-                : t('commerce.catalogueVide')}
-            </p>
-            {(catalogue.filtreActif || texteTrouve) && (
-              <button
-                type="button"
-                onClick={effacerFiltres}
-                className="flex min-h-11 items-center rounded-full border-2 border-principale-fonce px-5 text-sm font-semibold text-principale-fonce transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale"
-              >
-                {t('commerce.effacerFiltres')}
-              </button>
-            )}
-          </div>
+                : t('commerce.catalogueVide')
+            }
+            texteBouton={catalogue.filtreActif || texteTrouve ? t('commerce.effacerFiltres') : undefined}
+            surBouton={catalogue.filtreActif || texteTrouve ? effacerFiltres : undefined}
+          />
         )}
 
         {lu !== null && !modeRayons && (

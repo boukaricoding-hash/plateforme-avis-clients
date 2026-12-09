@@ -2,6 +2,7 @@ import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import {
   lireLeCataloguePublic,
+  lireUnAvisProduitPublic,
   lireUnProduitPublic,
 } from "../controleurs/catalogue-public.controleur";
 
@@ -35,4 +36,9 @@ routesCataloguePublic.get(
   "/q/:code/catalogue/produits/:id",
   limiteCatalogue,
   lireUnProduitPublic,
+);
+routesCataloguePublic.get(
+  "/q/:code/catalogue/produits/:id/avis",
+  limiteCatalogue,
+  lireUnAvisProduitPublic,
 );

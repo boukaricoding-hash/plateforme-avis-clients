@@ -143,3 +143,11 @@ export function envoyerCommande(
 export function lireAvisPublics(code: string): Promise<ReponseAvisPublics> {
   return appeler<ReponseAvisPublics>(`${BASE}/${encodeURIComponent(code)}/avis-publics`)
 }
+
+// GET /api/v1/public/q/{code}/catalogue/produits/{id}/avis : note, nombre d'avis et commentaires publies d'un produit.
+// Meme forme que les avis du commerce ; la note de chaque commentaire est celle donnee a CE produit.
+export function lireAvisProduit(code: string, produitId: string): Promise<ReponseAvisPublics> {
+  return appeler<ReponseAvisPublics>(
+    `${BASE}/${encodeURIComponent(code)}/catalogue/produits/${encodeURIComponent(produitId)}/avis`,
+  )
+}

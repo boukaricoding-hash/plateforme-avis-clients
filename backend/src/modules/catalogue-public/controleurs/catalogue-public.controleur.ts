@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { schemaCodePublic } from "../../avis-public/validations/code-public";
 import { repondreDonneesInvalides, repondreNonTrouve } from "../../../utilitaires/reponses";
 import {
+  lireAvisProduitPublic,
   lireCataloguePublic,
   lireProduitPublic,
   type EtatErreurCatalogue,
@@ -62,4 +63,23 @@ export async function lireUnProduitPublic(req: Request, res: Response): Promise<
   }
   if (resultat.etat !== "ok") return repondreErreur(res, resultat.etat);
   res.status(200).json({ produit: resultat.donnees });
+}
+
+// GET /public/q/:code/catalogue/produits/:id/avis
+export async function lireUnAvisProduitPublic(req: Request, res: Response): Promise<void> {
+  // Les avis changent a chaque publication : on interdit la mise en cache.
+  res.set("Cache-Control", "no-store");
+
+  const lectureCode = schemaCodePublic.safeParse(req.params);
+  if (!lectureCode.success) return repondreErreur(res, "qr_inconnu");
+
+  const lecture = schemaProduitPublic.safeParse(req.params);
+  if (!lecture.success) return repondreDonneesInvalides(res, lecture.error);
+
+  const resultat = await lireAvisProduitPublic(lecture.data.code, lecture.data.id);
+  if (resultat.etat === "produit_introuvable") {
+    return repondreNonTrouve(res, "Produit introuvable.");
+  }
+  if (resultat.etat !== "ok") return repondreErreur(res, resultat.etat);
+  res.status(200).json(resultat.donnees);
 }

@@ -81,6 +81,31 @@ export const schemaCorpsAvis = z.object({
     .max(40, { error: 'Le prenom est trop long (40 caracteres maximum).' })
     .optional(),
 
+  // Notes par produit (etape "Que souhaitez-vous noter ?") : 5 produits au plus, une note de 1 a 5.
+  // Le serveur ne garde que les produits de la commande retrouvee grace au jeton ci-dessous.
+  produits: z
+    .array(
+      z.object({
+        produit_id: z.uuid({ error: 'Identifiant de produit invalide.' }),
+        note: z
+          .number({ error: 'La note doit etre un nombre.' })
+          .int({ error: 'La note doit etre un nombre entier.' })
+          .min(1, { error: 'La note minimale est 1.' })
+          .max(5, { error: 'La note maximale est 5.' }),
+      }),
+      { error: 'La liste des produits notes est invalide.' },
+    )
+    .max(5, { error: 'Trop de produits notes (5 maximum).' })
+    .refine((liste) => new Set(liste.map((p) => p.produit_id)).size === liste.length, {
+      error: 'Un produit ne peut etre note qu une fois.',
+    })
+    .optional(),
+  // Jeton de suivi donne au client quand il a commande (43 caracteres, jamais ecrit en clair en base).
+  jeton_commande: z
+    .string({ error: 'Le jeton de commande doit etre un texte.' })
+    .regex(/^[A-Za-z0-9_-]{43}$/, { error: 'Le jeton de commande est invalide.' })
+    .optional(),
+
   // Etape 5 : champ piege (honeypot). Cache pour les humains, rempli par les robots.
   site_web: z.string().max(500).optional(),
 });

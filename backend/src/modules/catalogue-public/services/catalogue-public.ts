@@ -3,6 +3,7 @@ import { prisma } from "../../../configuration/base-de-donnees";
 import { SELECTION_IMAGE, mettreEnFormeImage } from "../../catalogue/services/images";
 import { MISES_EN_AVANT } from "../../catalogue/validations/catalogue";
 import type { DonneesRechercheCatalogue } from "../validations/catalogue-public";
+import { AUCUNE_NOTE, lireAvisProduit, lireNotesProduits } from "./notes-produits";
 
 // Catalogue vu par le client, sans connexion. L'organisation est toujours retrouvee par le code du QR.
 // Visible : produit actif et non supprime, dans une categorie active et non supprimee.
@@ -106,6 +107,16 @@ async function verifierQrCatalogue(code: string) {
   return { etat: "ok" as const, point };
 }
 
+// Ajoute a chaque produit sa note moyenne et son nombre d'avis : une seule lecture pour toute la liste.
+// Un produit sans note recoit AUCUNE_NOTE (note_moyenne a null, jamais un faux 0).
+async function ajouterNotes<T extends { id: string }>(organisationId: string, produits: T[]) {
+  const notes = await lireNotesProduits(
+    organisationId,
+    produits.map((produit: T) => produit.id),
+  );
+  return produits.map((produit: T) => ({ ...produit, ...(notes.get(produit.id) ?? AUCUNE_NOTE) }));
+}
+
 // Produits mis en avant, rubrique par rubrique, sans tenir compte de la recherche en cours.
 async function lireMisesEnAvant(organisationId: string) {
   const parRubrique = await Promise.all(
@@ -118,7 +129,7 @@ async function lireMisesEnAvant(organisationId: string) {
       }),
     ),
   );
-  return parRubrique.flat().map(mettreEnForme);
+  return ajouterNotes(organisationId, parRubrique.flat().map(mettreEnForme));
 }
 
 // Minuscules et sans accents : les majuscules et les accents ne comptent pas dans la recherche.
@@ -177,6 +188,7 @@ export async function lireCataloguePublic(code: string, filtres: DonneesRecherch
   });
 
   const misesEnAvant = await lireMisesEnAvant(point.organisation_id);
+  const produitsAvecNotes = await ajouterNotes(point.organisation_id, lus.map(mettreEnForme));
 
   return {
     etat: "ok" as const,
@@ -190,7 +202,7 @@ export async function lireCataloguePublic(code: string, filtres: DonneesRecherch
       },
       categories,
       mises_en_avant: misesEnAvant,
-      produits: lus.map(mettreEnForme),
+      produits: produitsAvecNotes,
       pagination: {
         page: filtres.page,
         limite: filtres.limite,
@@ -215,5 +227,25 @@ export async function lireProduitPublic(code: string, produitId: string) {
   if (!produit) {
     return { etat: "produit_introuvable" as const };
   }
-  return { etat: "ok" as const, donnees: mettreEnForme(produit) };
+  const notes = await lireNotesProduits(verification.point.organisation_id, [produit.id]);
+  const noteProduit = notes.get(produit.id) ?? AUCUNE_NOTE;
+  return { etat: "ok" as const, donnees: { ...mettreEnForme(produit), ...noteProduit } };
+}
+
+// Avis d'un produit visible de l'organisation du QR code : note, nombre d'avis et commentaires publies.
+export async function lireAvisProduitPublic(code: string, produitId: string) {
+  const verification = await verifierQrCatalogue(code);
+  if (verification.etat !== "ok") {
+    return { etat: verification.etat };
+  }
+  const organisationId = verification.point.organisation_id;
+
+  const produit = await prisma.produit.findFirst({
+    where: { ...conditionsVisibles(organisationId), id: produitId },
+    select: { id: true },
+  });
+  if (!produit) {
+    return { etat: "produit_introuvable" as const };
+  }
+  return { etat: "ok" as const, donnees: await lireAvisProduit(organisationId, produit.id) };
 }

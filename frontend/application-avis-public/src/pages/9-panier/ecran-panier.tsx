@@ -1,4 +1,5 @@
 import { NOM_MAX, REMARQUE_MAX } from '../../brouillon-hors-connexion/panier'
+import { BoutonRetourFlottant } from '../../composants/commerce/bouton-retour-flottant'
 import { EnteteCommerce } from '../../composants/commerce/entete-commerce'
 import { LignePanier } from '../../composants/commerce/ligne-panier'
 import { utiliserEnvoiCommande } from '../../hooks/utiliser-envoi-commande'
@@ -27,11 +28,17 @@ const CHAMP =
 // Type du point de contact d'un QR Boutique (cree depuis la page Catalogue du tableau de bord).
 const TYPE_BOUTIQUE = 'boutique'
 
+// Hauteur (en rem) a laquelle le bouton de retour flotte quand la barre « Total / Envoyer » est collee en bas :
+// un peu plus haut que cette barre, pour ne jamais la recouvrir.
+const RETOUR_AU_DESSUS_DE_LA_BARRE = 10.5
+
 // Ecran du panier : les produits (quantite, retrait), le nom ou la table, une remarque,
 // le total, puis le bouton Envoyer. Le paiement se fait sur place : rien n'est paye ici.
 // Des que le client touche Envoyer, le panier est fige : la commande part avec une cle unique,
 // et si le reseau coupe elle repart toute seule au retour du reseau, sans creer de doublon.
 // Une panne passagere ou un QR ferme ouvre la page d'erreur, le panier est garde.
+// Le retour vers le catalogue est un bouton flottant en bas a gauche, au-dessus de la barre du total ;
+// il disparait pendant l'envoi de la commande.
 export function EcranPanier({ code, donnees, panier, retour, quandConfirmee }: Proprietes) {
   const { t, langue } = utiliserLangue()
   const envoi = utiliserEnvoiCommande(code, panier, { quandConfirmee })
@@ -56,7 +63,6 @@ export function EcranPanier({ code, donnees, panier, retour, quandConfirmee }: P
       <EnteteCommerce
         organisation={donnees.organisation}
         pointContact={donnees.point_contact}
-        retour={envoi_en_attente ? undefined : retour}
       />
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-6 pt-4">
@@ -175,6 +181,13 @@ export function EcranPanier({ code, donnees, panier, retour, quandConfirmee }: P
             </button>
           </div>
         </div>
+      )}
+
+      {!envoi_en_attente && (
+        <BoutonRetourFlottant
+          retour={retour}
+          decalageBas={panierVide ? 1 : RETOUR_AU_DESSUS_DE_LA_BARRE}
+        />
       )}
     </div>
   )

@@ -1,6 +1,7 @@
 import { utiliserLangue } from '../../hooks/utiliser-langue'
 import type { Rayon } from '../../hooks/utiliser-rayons'
 import type { ProduitPublic } from '../../types/commerce-public'
+import { Apparition } from './apparition'
 import { CarteProduit } from './carte-produit'
 
 type Proprietes = {
@@ -14,6 +15,10 @@ type Proprietes = {
   // Affiche seulement cette categorie, en grille.
   voirTout: (categorieId: string) => void
 }
+
+// Les cartes arrivent l'une apres l'autre : attente entre deux cartes, et plafond pour que la suite ne tarde pas.
+const DELAI_ENTRE_CARTES_MS = 80
+const CARTES_ECHELONNEES = 4
 
 // Petite fleche vers la droite.
 function IconeFleche() {
@@ -37,6 +42,7 @@ function IconeFleche() {
 // Un rayon de la page catalogue : le nom de la categorie, le nombre de produits, « Voir tout »,
 // puis une ligne de cartes qui defile avec le doigt (de gauche a droite).
 // Les cartes s'arretent bien l'une apres l'autre, et la ligne va jusqu'au bord de l'ecran.
+// Chaque carte apparait en fondu, l'une apres l'autre ; celles de droite apparaissent quand on les fait glisser a l'ecran.
 // S'il reste des produits au-dela de ceux montres, une derniere case invite a « Voir tout ».
 export function RayonCategorie({
   rayon,
@@ -73,35 +79,40 @@ export function RayonCategorie({
       </div>
 
       <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {produits.map((produit) => (
+        {produits.map((produit, index) => (
           <li key={produit.id} className="flex w-40 shrink-0 snap-start">
-            <div className="w-full">
+            <Apparition
+              className="w-full"
+              delaiMs={Math.min(index, CARTES_ECHELONNEES) * DELAI_ENTRE_CARTES_MS}
+            >
               <CarteProduit
                 produit={produit}
                 ouvrir={ouvrirProduit}
                 quantiteDansPanier={quantiteDe(produit.id)}
                 ajouter={() => ajouterAuPanier(produit)}
               />
-            </div>
+            </Apparition>
           </li>
         ))}
 
         {reste > 0 && (
           <li className="flex w-40 shrink-0 snap-start">
-            <button
-              type="button"
-              aria-label={t('commerce.voirToutRayon', { nom: categorie.nom })}
-              onClick={() => voirTout(categorie.id)}
-              className="flex w-full flex-col items-center justify-center gap-2 rounded-[var(--rayon-lg)] border-2 border-dashed border-bordure-forte p-3 text-center text-principale-fonce transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-douce">
-                <IconeFleche />
-              </span>
-              <span className="text-sm font-semibold">{t('commerce.voirTout')}</span>
-              <span className="text-xs text-texte-secondaire">
-                {t('commerce.resteADecouvrir', { nombre: reste })}
-              </span>
-            </button>
+            <Apparition className="flex w-full">
+              <button
+                type="button"
+                aria-label={t('commerce.voirToutRayon', { nom: categorie.nom })}
+                onClick={() => voirTout(categorie.id)}
+                className="flex w-full flex-col items-center justify-center gap-2 rounded-[var(--rayon-lg)] border-2 border-dashed border-bordure-forte p-3 text-center text-principale-fonce transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-douce">
+                  <IconeFleche />
+                </span>
+                <span className="text-sm font-semibold">{t('commerce.voirTout')}</span>
+                <span className="text-xs text-texte-secondaire">
+                  {t('commerce.resteADecouvrir', { nombre: reste })}
+                </span>
+              </button>
+            </Apparition>
           </li>
         )}
       </ul>

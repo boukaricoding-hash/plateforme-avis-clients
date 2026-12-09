@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { utiliserLangue } from '../../hooks/utiliser-langue'
 import { formaterPrix } from '../../utilitaires/prix'
 import type { ImageProduit, ProduitPublic } from '../../types/commerce-public'
@@ -41,6 +41,27 @@ function IconeSansPhoto() {
       <path d="M3 7h2" />
       <path d="M4 10v10" />
       <path d="M21 4c-1.5 1-2 3-2 5v1h2v10" />
+    </svg>
+  )
+}
+
+// Duree (en millisecondes) pendant laquelle le bouton montre une coche apres un ajout.
+const DUREE_COCHE_MS = 1200
+
+// Coche du bouton d'ajout, montree un instant apres un ajout.
+function IconeCoche() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   )
 }
@@ -96,12 +117,35 @@ function PhotoProduit({ url, enRupture }: { url: string; enRupture: boolean }) {
 // Carte d'un produit dans la liste du catalogue : photo, nom (2 lignes au plus), prix.
 // Toute la carte ouvre la fiche. Le bouton « + » (si donne) ajoute une unite sans quitter la liste.
 // Un produit en rupture reste visible et ouvrable, mais ne peut pas etre ajoute.
+// Apres un ajout, le « + » devient une coche verte pendant une seconde environ, puis redevient « + ».
+// Un message cache (lu par les lecteurs d'ecran) annonce alors la quantite dans le panier.
 // A poser dans une grille de deux colonnes : la carte prend toute la largeur de sa case.
 export function CarteProduit({ produit, ouvrir, ajouter, quantiteDansPanier = 0 }: Proprietes) {
   const { t, langue } = utiliserLangue()
+  // true pendant la seconde qui suit un ajout : le bouton montre la coche.
+  const [ajoute, setAjoute] = useState(false)
+  const minuterie = useRef<number | null>(null)
+
+  // Si la carte disparait avant la fin de la seconde, on arrete la minuterie.
+  useEffect(() => {
+    return () => {
+      if (minuterie.current !== null) {
+        window.clearTimeout(minuterie.current)
+      }
+    }
+  }, [])
 
   const image = premiereImage(produit.images)
   const peutAjouter = ajouter !== undefined && !produit.en_rupture
+
+  function surAjout() {
+    ajouter?.()
+    setAjoute(true)
+    if (minuterie.current !== null) {
+      window.clearTimeout(minuterie.current)
+    }
+    minuterie.current = window.setTimeout(() => setAjoute(false), DUREE_COCHE_MS)
+  }
 
   return (
     <article className="relative flex flex-col overflow-hidden rounded-[var(--rayon-lg)] border border-bordure bg-surface shadow-doux">
@@ -146,14 +190,25 @@ export function CarteProduit({ produit, ouvrir, ajouter, quantiteDansPanier = 0 
       </button>
 
       {peutAjouter && (
-        <button
-          type="button"
-          aria-label={t('commerce.ajouterAuPanier', { nom: produit.nom })}
-          onClick={ajouter}
-          className="absolute bottom-1 right-1 flex h-11 w-11 items-center justify-center rounded-full bg-principale-fonce text-texte-sur-principale shadow-moyen transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale"
-        >
-          <IconePlus />
-        </button>
+        <>
+          <button
+            type="button"
+            aria-label={t('commerce.ajouterAuPanier', { nom: produit.nom })}
+            onClick={surAjout}
+            className={`absolute bottom-1 right-1 flex h-11 w-11 items-center justify-center rounded-full text-texte-sur-principale shadow-moyen transition duration-300 active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principale ${ajoute ? 'bg-succes' : 'bg-principale-fonce'}`}
+          >
+            {ajoute ? (
+              <span className="animate-logo motion-reduce:animate-none">
+                <IconeCoche />
+              </span>
+            ) : (
+              <IconePlus />
+            )}
+          </button>
+          <span role="status" className="sr-only">
+            {ajoute ? t('commerce.dansLePanier', { quantite: quantiteDansPanier }) : ''}
+          </span>
+        </>
       )}
     </article>
   )

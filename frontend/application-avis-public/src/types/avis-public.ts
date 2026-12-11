@@ -72,6 +72,12 @@ export type ReponseEnvoyee = {
   valeur: ValeurReponse
 }
 
+// Note donnee a un produit commande (de 1 a 5), envoyee avec l'avis.
+export type ProduitNote = {
+  produit_id: string
+  note: number
+}
+
 // Corps du POST d'un avis.
 export type CorpsAvis = {
   version_id: string
@@ -88,6 +94,10 @@ export type CorpsAvis = {
   consentement_publication?: boolean
   // Prenom affiche a cote du commentaire publie (40 caracteres maximum).
   prenom_affiche?: string
+  // Notes par produit (5 au plus). Le serveur ne garde que les produits de la commande liee au jeton.
+  produits?: ProduitNote[]
+  // Jeton de suivi de la commande, donne une seule fois a la confirmation de la commande.
+  jeton_commande?: string
   // Champ piege (anti-robot) : toujours laisse vide.
   site_web?: string
 }

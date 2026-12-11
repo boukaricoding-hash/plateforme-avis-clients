@@ -814,3 +814,27 @@ Une entree par jour : ce qui a ete fait, les decisions prises, ce qui reste. Cel
 - Aucun produit existant n'a de rubrique : le carrousel et les rubriques n'apparaissent qu'apres le premier choix du commercant.
 - Le carrousel se cache pendant une recherche ; les rubriques restent visibles.
 - Le commercant ne choisit pas l'ordre des produits dans le carrousel : il suit l'ordre de la categorie et du produit.
+
+## Avis par produit - du mercredi 9 au vendredi 11 decembre 2026 : notes par produit, fiche produit et etape du questionnaire
+
+**Fait**
+- Meme branche `catalogue-mises-en-avant`. Une migration (`avis_par_produit`).
+- Regle : un client ne note que les produits qu'il a vraiment commandes avec l'appli. Le telephone garde le jeton de suivi de la commande ; a l'envoi de l'avis, le serveur retrouve la commande par l'empreinte du jeton et ne garde que ses produits. Commande annulee, de plus de 7 jours, d'une autre organisation ou jeton faux : rien n'est note, avec le meme message dans tous les cas.
+- Base : table `avis_produit` (avis, commande, produit, note de 1 a 5), un produit une seule fois par avis et une seule fois par commande. Table separee : le CSAT, le NPS et le tableau de bord ne changent pas.
+- Serveur : `avis.ts` (validations) accepte `produits` (5 au plus, note de 1 a 5, sans doublon) et `jeton_commande` ; `verifier-notes-produits.ts` verifie le jeton et renvoie les lignes a enregistrer ; `creer-avis.ts` les ecrit dans la meme operation que l'avis. Un seul produit refuse et rien n'est enregistre, pas meme l'avis. Un avis sans produits reste comme avant.
+- Catalogue public : `notes-produits.ts` (note moyenne a 2 decimales et nombre d'avis, avis supprimes ignores). La liste, les rayons et la fiche renvoient `note_moyenne` (`null` sans note, jamais un faux 0) et `nb_avis`. Nouvelle route `GET /public/q/:code/catalogue/produits/:id/avis` : note, nombre d'avis et 20 commentaires au plus, sans cache. Un commentaire n'apparait que si le client a consenti ET que le responsable l'a publie, sans coordonnees.
+- Tests : `avis-par-produit.test.ts` (16 tests : 10 refus, 3 enregistrements, la note du catalogue, la fiche et ses commentaires).
+- Page publique, affichage : `etoiles-note.tsx` (etoiles en lecture seule et resume "★ 4,6 (23)"), `bloc-avis-produit.tsx` et `utiliser-avis-produit.ts` sous la fiche produit, note sous le nom sur la carte produit. Rien ne s'affiche tant qu'un produit n'a aucun avis.
+- Page publique, questionnaire : `derniere-commande.ts` garde le jeton et les produits de la derniere commande sur le telephone (7 jours au plus, une commande par QR code) ; `utiliser-produits-a-noter.ts` (produits commandes d'abord, puis 12 produits du catalogue, petite recherche) ; `choix-produit.tsx` et `ecran-produits.tsx` pour l'etape facultative "Que souhaitez-vous noter ?" (5 produits au plus) ; `brouillon.ts` garde les notes ; `App.tsx` enregistre la commande confirmee et place l'etape apres les questions. Sans commande recente, ou catalogue coupe, l'etape n'apparait pas et le questionnaire reste comme avant.
+- Si le serveur refuse les notes par produit, l'avis repart tout de suite sans elles, avec la meme cle. La derniere commande est oubliee apres un envoi reussi : l'etape ne revient pas au prochain avis.
+- Textes francais et anglais dans `commerce.ts`.
+
+**Reste a faire**
+- `npx tsc --noEmit` puis `npm test` dans `backend` (Docker Desktop ouvert, base demarree) : pas encore confirmes au moment de cette entree, dont les 16 tests de `avis-par-produit.test.ts` et les 5 de `mises-en-avant.test.ts`.
+- Verifications du soir : commander depuis le QR code sur telephone, puis donner l'avis : l'etape "Que souhaitez-vous noter ?" apparait avec les produits commandes marques "Commande" ; noter 1 ou 2 produits et envoyer ; la carte du produit montre ensuite la note et la fiche le bloc des avis. Sans commande recente, l'etape n'apparait pas.
+- Entree de `apres-un-pull.md`, puis cloture : pull request vers main, fusion, `git checkout main` puis `git pull`.
+
+**Limites**
+- Un produit ne se note qu'une fois par commande, 5 produits au plus par avis, et seulement pendant les 7 jours qui suivent la commande.
+- Les notes par produit ne comptent pas dans le CSAT, le NPS ni le tableau de bord.
+- La commande n'est gardee que sur le telephone qui l'a passee : un autre appareil ne propose pas l'etape.

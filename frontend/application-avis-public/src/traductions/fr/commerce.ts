@@ -83,6 +83,19 @@ export const frCommerce = {
     clientAnonyme: 'Un client',
     noteSurCinq: '{note} sur 5',
     nombreAvis: '{nombre} avis',
+    // Etape "Que souhaitez-vous noter ?" (notes par produit dans le questionnaire)
+    noter: {
+      titre: 'Que souhaitez-vous noter ?',
+      aide: 'Choisissez un produit commandé, puis donnez-lui vos étoiles. Vous pouvez passer cette étape.',
+      chargement: 'Chargement de vos produits…',
+      commande: 'Commandé',
+      votreNote: 'Votre note : {note}/5',
+      aucun: 'Aucun produit trouvé.',
+      nonCommande: 'Vous ne pouvez noter que les produits que vous avez commandés.',
+      maximum: 'Vous pouvez noter {nombre} produits au plus.',
+      continuer: 'Continuer',
+      passer: 'Passer',
+    },
     // Mises en avant : carrousel et rubriques sous la barre de recherche
     carrousel: {
       titre: 'Produits mis en avant',

@@ -20,12 +20,17 @@ export type Brouillon = {
   consentement_publication: boolean
   // Prenom affiche a cote du commentaire publie.
   prenom_affiche: string
+  // Notes par produit (identifiant du produit -> note de 1 a 5), donnees a l'etape "Que souhaitez-vous noter ?".
+  notes_produits: Record<string, number>
   // Vrai des que le client a touche Envoyer et que le serveur n'a pas encore confirme.
   // C'est ce qui declenche le renvoi automatique au retour du reseau.
   envoi_en_attente: boolean
   // Date de derniere modification (millisecondes).
   mis_a_jour_le: number
 }
+
+// Meme limite que le serveur : 5 produits notes au plus par avis.
+export const NOTES_PRODUITS_MAX = 5
 
 const PREFIXE = 'brouillon-avis:'
 // Un brouillon plus vieux que 24 heures est oublie.
@@ -49,6 +54,7 @@ export function creerBrouillonVide(versionId: string, langue: Langue): Brouillon
     consentement: false,
     consentement_publication: false,
     prenom_affiche: '',
+    notes_produits: {},
     envoi_en_attente: false,
     mis_a_jour_le: Date.now(),
   }
@@ -56,6 +62,23 @@ export function creerBrouillonVide(versionId: string, langue: Langue): Brouillon
 
 function estObjet(valeur: unknown): valeur is Record<string, unknown> {
   return typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur)
+}
+
+// Verifie les notes par produit lues : une note abimee est oubliee, le reste du brouillon est garde.
+function versNotesProduits(valeur: unknown): Record<string, number> {
+  const notes: Record<string, number> = {}
+  if (!estObjet(valeur)) {
+    return notes
+  }
+  for (const [produitId, note] of Object.entries(valeur)) {
+    if (Object.keys(notes).length >= NOTES_PRODUITS_MAX) {
+      break
+    }
+    if (typeof note === 'number' && Number.isInteger(note) && note >= 1 && note <= 5) {
+      notes[produitId] = note
+    }
+  }
+  return notes
 }
 
 // Verifie la forme d'un brouillon lu : le stockage peut contenir n'importe quoi.
@@ -76,6 +99,7 @@ function versBrouillon(valeur: unknown): Brouillon | null {
     envoi_en_attente,
     consentement_publication,
     prenom_affiche,
+    notes_produits,
     mis_a_jour_le,
   } = valeur
   if (
@@ -104,10 +128,11 @@ function versBrouillon(valeur: unknown): Brouillon | null {
     contact_email,
     consentement,
     envoi_en_attente,
-    // Un brouillon ecrit avant l'ajout de ces deux champs reste valide.
+    // Un brouillon ecrit avant l'ajout de ces champs reste valide.
     consentement_publication:
       typeof consentement_publication === 'boolean' ? consentement_publication : false,
     prenom_affiche: typeof prenom_affiche === 'string' ? prenom_affiche : '',
+    notes_produits: versNotesProduits(notes_produits),
     mis_a_jour_le,
   }
 }

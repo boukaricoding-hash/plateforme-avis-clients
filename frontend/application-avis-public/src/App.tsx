@@ -2,15 +2,23 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { ReactNode } from 'react'
 import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router'
 import {
+  NOTES_PRODUITS_MAX,
   creerBrouillonVide,
   effacerBrouillon,
   lireBrouillon,
   sauverBrouillon,
 } from './brouillon-hors-connexion/brouillon'
 import type { Brouillon } from './brouillon-hors-connexion/brouillon'
+import {
+  effacerDerniereCommande,
+  lireDerniereCommande,
+  sauverDerniereCommande,
+} from './brouillon-hors-connexion/derniere-commande'
+import type { DerniereCommande } from './brouillon-hors-connexion/derniere-commande'
 import { utiliserLangue } from './hooks/utiliser-langue'
 import { utiliserPanier } from './hooks/utiliser-panier'
 import type { ValeurPanier } from './hooks/utiliser-panier'
+import { utiliserProduitsANoter } from './hooks/utiliser-produits-a-noter'
 import { utiliserQuestionnaire } from './hooks/utiliser-questionnaire'
 import { EcranLancement } from './pages/0-lancement/ecran-lancement'
 import { EcranAccueil } from './pages/1-accueil-questionnaire/ecran-accueil'
@@ -23,6 +31,7 @@ import { EcranChoix } from './pages/7-choix/ecran-choix'
 import { ErreurService, envoyerAvis } from './services/api-public'
 import type {
   CorpsAvis,
+  ProduitNote,
   QuestionnairePublic,
   ReponseEnvoyee,
   ValeurReponse,
@@ -52,15 +61,22 @@ const EcranCommandeEnvoyee = lazy(() =>
     default: module.EcranCommandeEnvoyee,
   })),
 )
+// L'etape "Que souhaitez-vous noter ?" n'est telechargee que si le client a une commande recente.
+const EcranProduits = lazy(() =>
+  import('./pages/2-ecran-produits/ecran-produits').then((module) => ({
+    default: module.EcranProduits,
+  })),
+)
 
-type Ecran = 'accueil' | 'questions' | 'commentaire' | 'merci'
+type Ecran = 'accueil' | 'questions' | 'produits' | 'commentaire' | 'merci'
 
 // Delai entre deux essais d'envoi automatiques quand le reseau est coupe.
 const DELAI_RENVOI_MS = 10000
 
 // Corps envoye au backend, construit a partir du brouillon.
 // Les coordonnees ne partent que si la case de consentement est cochee.
-function construireCorps(brouillon: Brouillon): CorpsAvis {
+// Les notes par produit ne partent qu'avec la derniere commande (son jeton) et pour ses produits.
+function construireCorps(brouillon: Brouillon, commande: DerniereCommande | null): CorpsAvis {
   const reponses: ReponseEnvoyee[] = []
   for (const [questionId, valeur] of Object.entries(brouillon.reponses)) {
     if (aUneReponse(valeur)) {
@@ -89,6 +105,20 @@ function construireCorps(brouillon: Brouillon): CorpsAvis {
     }
   }
 
+  if (commande !== null) {
+    const commandes = new Set(commande.produits.map((produit) => produit.produit_id))
+    const produits: ProduitNote[] = []
+    for (const [produitId, note] of Object.entries(brouillon.notes_produits)) {
+      if (commandes.has(produitId) && produits.length < NOTES_PRODUITS_MAX) {
+        produits.push({ produit_id: produitId, note })
+      }
+    }
+    if (produits.length > 0) {
+      corps.produits = produits
+      corps.jeton_commande = commande.jeton_suivi
+    }
+  }
+
   const nom = brouillon.contact_nom.trim()
   const telephone = brouillon.contact_tel.trim()
   const email = brouillon.contact_email.trim()
@@ -108,6 +138,18 @@ function construireCorps(brouillon: Brouillon): CorpsAvis {
   return corps
 }
 
+// Vrai si le serveur refuse l'avis a cause des notes par produit
+// (commande annulee, trop ancienne, jeton inconnu ou produit deja note).
+function refusNotesProduits(erreur: ErreurService): boolean {
+  return (
+    erreur.code === 'AVIS_INVALIDE' &&
+    erreur.details !== null &&
+    erreur.details.some(
+      (detail) => detail.champ === 'jeton_commande' || detail.champ.startsWith('produits'),
+    )
+  )
+}
+
 type ProprietesParcours = {
   code: string
   donnees: QuestionnairePublic
@@ -115,12 +157,20 @@ type ProprietesParcours = {
   lancementFini: boolean
   // Donne seulement quand le QR propose aussi le catalogue : fleche de retour vers l'ecran de choix.
   retourChoix?: () => void
+  // Vrai quand le QR propose le catalogue : seulement alors, l'etape des produits a noter peut apparaitre.
+  catalogueActif: boolean
 }
 
 // Parcours du client une fois le questionnaire charge :
-// accueil -> questions -> commentaire et coordonnees -> remerciement.
+// accueil -> questions -> produits a noter (si commande recente) -> commentaire et coordonnees -> remerciement.
 // Tout est garde dans un brouillon sur le telephone, avec la cle unique de l'envoi.
-function ParcoursAvis({ code, donnees, lancementFini, retourChoix }: ProprietesParcours) {
+function ParcoursAvis({
+  code,
+  donnees,
+  lancementFini,
+  retourChoix,
+  catalogueActif,
+}: ProprietesParcours) {
   const { langue } = utiliserLangue()
   const versionId = donnees.questionnaire.version_id
   const nombreQuestions = donnees.questionnaire.questions.length
@@ -136,6 +186,15 @@ function ParcoursAvis({ code, donnees, lancementFini, retourChoix }: ProprietesP
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
   const [message, setMessage] = useState<'hors_connexion' | 'echec' | null>(null)
   const [erreurEnvoi, setErreurEnvoi] = useState<ErreurService | null>(null)
+
+  // Derniere commande gardee sur le telephone : sans elle (ou catalogue coupe), pas d'etape des produits.
+  const [commande, setCommande] = useState<DerniereCommande | null>(() =>
+    catalogueActif ? lireDerniereCommande(code) : null,
+  )
+  const etapeProduits = utiliserProduitsANoter(code, commande)
+  const etapeVisible = etapeProduits.statut === 'chargement' || etapeProduits.statut === 'pret'
+  // Si l'etape devient indisponible (produits retires, reseau absent), on passe directement a E3.
+  const ecranAffiche: Ecran = ecran === 'produits' && !etapeVisible ? 'commentaire' : ecran
 
   // Empeche deux envois en meme temps (double clic, renvoi automatique).
   const envoiRef = useRef(false)
@@ -159,8 +218,26 @@ function ParcoursAvis({ code, donnees, lancementFini, retourChoix }: ProprietesP
       envoiRef.current = true
       setEnvoiEnCours(true)
       try {
-        await envoyerAvis(code, construireCorps(aEnvoyer))
+        const corps = construireCorps(aEnvoyer, commande)
+        try {
+          await envoyerAvis(code, corps)
+        } catch (erreurNotes) {
+          if (
+            corps.produits === undefined ||
+            !(erreurNotes instanceof ErreurService) ||
+            !refusNotesProduits(erreurNotes)
+          ) {
+            throw erreurNotes
+          }
+          // Notes par produit refusees : l'avis repart tout de suite sans elles, avec la meme cle.
+          effacerDerniereCommande(code)
+          setCommande(null)
+          setBrouillon((avant) => ({ ...avant, notes_produits: {} }))
+          await envoyerAvis(code, construireCorps({ ...aEnvoyer, notes_produits: {} }, null))
+        }
         effacerBrouillon(code)
+        // Les produits de cette commande sont notes : l'etape ne revient pas au prochain avis.
+        effacerDerniereCommande(code)
         setMessage(null)
         setEcran('merci')
       } catch (erreurBrute) {
@@ -193,7 +270,7 @@ function ParcoursAvis({ code, donnees, lancementFini, retourChoix }: ProprietesP
         setEnvoiEnCours(false)
       }
     },
-    [code],
+    [code, commande],
   )
 
   // A l'ouverture : un envoi qui etait en attente repart tout de suite.
@@ -206,7 +283,7 @@ function ParcoursAvis({ code, donnees, lancementFini, retourChoix }: ProprietesP
   // Envoi en attente : renvoi des que le reseau revient, puis toutes les 10 secondes.
   const enAttente = brouillon.envoi_en_attente
   useEffect(() => {
-    if (!enAttente || ecran !== 'commentaire' || erreurEnvoi !== null) {
+    if (!enAttente || ecranAffiche !== 'commentaire' || erreurEnvoi !== null) {
       return undefined
     }
     const essayer = () => {
@@ -221,13 +298,26 @@ function ParcoursAvis({ code, donnees, lancementFini, retourChoix }: ProprietesP
         window.clearInterval(minuteur)
       }
     }
-  }, [enAttente, ecran, erreurEnvoi, message, lancerEnvoi])
+  }, [enAttente, ecranAffiche, erreurEnvoi, message, lancerEnvoi])
 
   function changerReponse(questionId: string, valeur: ValeurReponse) {
     setBrouillon((avant) => ({
       ...avant,
       reponses: { ...avant.reponses, [questionId]: valeur },
     }))
+  }
+
+  // Note d'un produit (null = note retiree), 5 produits au plus.
+  function changerNote(produitId: string, note: number | null) {
+    setBrouillon((avant) => {
+      const notes = { ...avant.notes_produits }
+      if (note === null) {
+        delete notes[produitId]
+      } else if (produitId in notes || Object.keys(notes).length < NOTES_PRODUITS_MAX) {
+        notes[produitId] = note
+      }
+      return { ...avant, notes_produits: notes }
+    })
   }
 
   function envoyer() {
@@ -244,17 +334,26 @@ function ParcoursAvis({ code, donnees, lancementFini, retourChoix }: ProprietesP
   }
 
   function retourVersQuestions() {
-    setBrouillon((avant) => ({ ...avant, envoi_en_attente: false }))
-    setMessage(null)
     setDepartQuestions(Math.max(nombreQuestions - 1, 0))
     setEcran('questions')
+  }
+
+  // Retour depuis E3 : vers l'etape des produits si elle est proposee, sinon vers la derniere question.
+  function retourDepuisCommentaire() {
+    setBrouillon((avant) => ({ ...avant, envoi_en_attente: false }))
+    setMessage(null)
+    if (etapeVisible) {
+      setEcran('produits')
+    } else {
+      retourVersQuestions()
+    }
   }
 
   if (erreurEnvoi !== null) {
     return <EcranErreur erreur={erreurEnvoi} reessayer={reessayerApresErreur} />
   }
 
-  if (ecran === 'accueil') {
+  if (ecranAffiche === 'accueil') {
     return (
       <EcranAccueil
         donnees={donnees}
@@ -268,26 +367,38 @@ function ParcoursAvis({ code, donnees, lancementFini, retourChoix }: ProprietesP
     )
   }
 
-  if (ecran === 'questions') {
+  if (ecranAffiche === 'questions') {
     return (
       <EcranQuestion
         donnees={donnees}
         reponses={brouillon.reponses}
         changerReponse={changerReponse}
         retourAccueil={() => setEcran('accueil')}
-        terminer={() => setEcran('commentaire')}
+        terminer={() => setEcran(etapeVisible ? 'produits' : 'commentaire')}
         indexInitial={departQuestions}
       />
     )
   }
 
-  if (ecran === 'commentaire') {
+  if (ecranAffiche === 'produits') {
+    return (
+      <EcranProduits
+        etape={etapeProduits}
+        notes={brouillon.notes_produits}
+        changerNote={changerNote}
+        retour={retourVersQuestions}
+        continuer={() => setEcran('commentaire')}
+      />
+    )
+  }
+
+  if (ecranAffiche === 'commentaire') {
     return (
       <EcranCommentaire
         brouillon={brouillon}
         changer={(partiel) => setBrouillon((avant) => ({ ...avant, ...partiel }))}
         envoyer={envoyer}
-        retour={retourVersQuestions}
+        retour={retourDepuisCommentaire}
         envoiEnCours={envoiEnCours}
         message={message}
       />
@@ -420,6 +531,7 @@ function ContenuQr({ code, donnees, lancementFini }: ProprietesContenuQr) {
                 donnees={donneesAvis}
                 lancementFini={lancementFini}
                 retourChoix={deuxModules ? versChoix : undefined}
+                catalogueActif={modules.catalogue}
               />
             )
           }
@@ -470,6 +582,8 @@ function ContenuQr({ code, donnees, lancementFini }: ProprietesContenuQr) {
                 retour={versCatalogue}
                 quandConfirmee={(reponse) => {
                   setCommande(reponse.commande)
+                  // Jeton de suivi et produits gardes sur le telephone : ils seront proposes a la notation.
+                  sauverDerniereCommande(code, reponse)
                   // Remplace le panier dans l'historique : Retour ne ramene pas sur un panier vide.
                   navigate(`${base}/commande-envoyee`, { replace: true })
                 }}

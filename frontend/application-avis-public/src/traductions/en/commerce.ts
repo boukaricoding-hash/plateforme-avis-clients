@@ -85,6 +85,19 @@ export const enCommerce: TextesCommerce = {
     clientAnonyme: 'A customer',
     noteSurCinq: '{note} out of 5',
     nombreAvis: 'Reviews: {nombre}',
+    // Etape "Que souhaitez-vous noter ?" (notes par produit dans le questionnaire)
+    noter: {
+      titre: 'What would you like to rate?',
+      aide: 'Choose a product you ordered, then give it your stars. You can skip this step.',
+      chargement: 'Loading your products…',
+      commande: 'Ordered',
+      votreNote: 'Your rating: {note}/5',
+      aucun: 'No products found.',
+      nonCommande: 'You can only rate the products you ordered.',
+      maximum: 'You can rate up to {nombre} products.',
+      continuer: 'Continue',
+      passer: 'Skip',
+    },
     // Featured products: carousel and sections under the search bar
     carrousel: {
       titre: 'Featured products',
